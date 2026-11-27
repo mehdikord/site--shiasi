@@ -1,0 +1,19 @@
+# systemd unit — alternative to PM2.
+# Copy to /etc/systemd/system/drshiasi.service, adjust paths/user, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now drshiasi
+[Unit]
+Description=Dr. Yasaman Shiasi website (Next.js)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/drshiasi
+Environment=NODE_ENV=production
+Environment=PORT=3000
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
