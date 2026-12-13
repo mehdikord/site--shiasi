@@ -30,6 +30,7 @@ Copy `.env.example` to `.env` and fill in every value:
 
 ```bash
 npm ci                 # also runs `prisma generate`
+npm run db:check       # MUST pass before build: proves DB_* reachability + credentials
 npm run db:migrate     # applies prisma/migrations
 npm run db:seed        # first deploy only: creates the default admin (+ demo content unless SEED_CONTENT=0)
 npm run storage:setup  # makes the bucket private and sets CORS for APP_URL (+ S3_CORS_ORIGINS)
@@ -42,6 +43,40 @@ Create or reset an admin at any time:
 npm run admin:create -- --name "Admin" --phone 09120000000 --password "a-strong-password"
 ```
 **Change the seeded admin password (`admin123`) immediately after the first login.**
+
+## 2b. Troubleshooting: Prisma 45028 / P2039 "pool failed to retrieve a connection"
+
+Symptom during `npm run build` (prerendering pages that read settings via `src/lib/server/settings.ts`):
+
+```
+Invalid `prisma.setting.findMany()` invocation:
+Database error. Code: `45028`. Message: `pool failed to retrieve a connection from pool
+    (pool connections: active=0 idle=0 limit=10)`
+```
+
+45028 (`ER_GET_CONNECTION_TIMEOUT`) is a *wrapper*, not the root cause: the mariadb driver throws it when no connection could be acquired within `acquireTimeout`, and the real error (`Access denied` 1045, `ECONNREFUSED`, RSA key failure) is hidden in `cause`. The app now logs that real cause (`[db] pool connection error ...`), and `npm run db:check` prints it directly. Run in order:
+
+```bash
+# 1) Is MySQL/MariaDB running and listening where .env says?
+ss -tlnp | grep -E '3306|3307'        # or: systemctl status mysql mariadb
+
+# 2) Can the app user log in at all (completes the first caching_sha2_password login)?
+npm run db:check
+
+# 3) Only then build.
+npm run build
+```
+
+Typical causes and fixes:
+
+| `db:check` prints | Meaning | Fix |
+| --- | --- | --- |
+| `errno=1045 Access denied` | Wrong password, or user has no grant for this host | Fix `DB_PASSWORD` (raw, single-quoted if it has `&$#`); ensure the grant covers `127.0.0.1`/`localhost` as used in `DB_HOST` |
+| `ECONNREFUSED` / `ETIMEDOUT` | Nothing listening on `DB_HOST:DB_PORT` | Start MySQL/MariaDB, or correct `DB_HOST`/`DB_PORT` |
+| `RSA public key is not available` | Fresh `caching_sha2_password` account, first login never completed | App pool sets `allowPublicKeyRetrieval=true`; also run `npm run db:check` once so the server caches the auth |
+| `errno=1049 Unknown database` | `DB_DATABASE` does not exist | Create the database or fix the name |
+
+Env rules that must hold on the server: `DB_PASSWORD` is the **raw** password (never URL-encoded); `DATABASE_URL`'s password portion **must** be URL-encoded (`&`→`%26`, `@`→`%40`, `#`→`%23`, …) and host must match `DB_HOST`; use `127.0.0.1`, not `localhost`. Keep exactly **one** `DATABASE_URL` line.
 
 ## 3. Nginx (important for security)
 The app trusts `X-Real-IP` / the first `X-Forwarded-For` hop for rate limiting, login lockouts and per-IP download-link limits. Nginx must **overwrite** these headers so clients cannot spoof them, and the app port must not be reachable directly from the internet.
