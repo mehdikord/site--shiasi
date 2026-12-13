@@ -18,6 +18,16 @@ Copy `.env.example` to `.env` and fill in every value:
 | `S3_CORS_ORIGINS` | Optional extra origins (comma separated) allowed to upload course videos directly to the bucket. |
 
 ## 2. Install, migrate, build
+> **Prisma version pin:** This project is pinned to Prisma **7.10.1** (`prisma`, `@prisma/client`, `@prisma/adapter-mariadb` are exact versions) because Prisma 8 is still an RC (`8.0.0-rc.x`) and dropped the `prisma generate` CLI command. Do **not** run `npm install prisma@latest` (or any `@latest`/`@next`) on the server — it installs Prisma 8 and the build fails with `` `prisma generate` is a Prisma 7 command and is not available in Prisma 8 ``. Always deploy with `npm ci` (installs exactly what `package-lock.json` pins).
+>
+> If you previously installed on the server, remove the Prisma 8 install first:
+> ```bash
+> rm -rf node_modules
+> npm ci                 # installs pinned Prisma 7.10.1, then runs `prisma generate`
+> npx prisma --version   # must print: prisma : 7.10.1
+> ```
+> (`npm run clean-install` does the full reset including regenerating the lockfile — only use it if `npm ci` reports lockfile/`package.json` out of sync, then commit the regenerated `package-lock.json`.)
+
 ```bash
 npm ci                 # also runs `prisma generate`
 npm run db:migrate     # applies prisma/migrations
