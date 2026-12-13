@@ -13,18 +13,19 @@ Copy `.env.example` to `.env` and fill in every value:
 | --- | --- |
 | `APP_URL` | Public origin, e.g. `https://drshiasi.ir` (used for metadata, sitemap, CSRF origin checks, bucket CORS). |
 | `APP_KEY` | `base64:` + 32 random bytes. Generate: `node -e "console.log('base64:'+require('crypto').randomBytes(32).toString('base64'))"`. **Changing it invalidates all sessions and download links.** |
-| `DATABASE_URL` / `DB_*` | MySQL credentials. |
+| `DATABASE_URL` | The connection the app actually uses (Prisma 6 classic client, `datasource.db.url`). Password portion must be URL-encoded; keep it in sync with `DB_*`. |
+| `DB_*` | Mirror of the same values (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` raw). Used by env validation and `npm run db:check`. |
 | `S3_*` | Endpoint, region, bucket and keys. |
 | `S3_CORS_ORIGINS` | Optional extra origins (comma separated) allowed to upload course videos directly to the bucket. |
 
 ## 2. Install, migrate, build
-> **Prisma version pin:** This project is pinned to Prisma **7.10.1** (`prisma`, `@prisma/client`, `@prisma/adapter-mariadb` are exact versions) because Prisma 8 is still an RC (`8.0.0-rc.x`) and dropped the `prisma generate` CLI command. Do **not** run `npm install prisma@latest` (or any `@latest`/`@next`) on the server — it installs Prisma 8 and the build fails with `` `prisma generate` is a Prisma 7 command and is not available in Prisma 8 ``. Always deploy with `npm ci` (installs exactly what `package-lock.json` pins).
+> **Prisma version pin:** This project is pinned to Prisma **6.19.3** (`prisma` and `@prisma/client` are exact versions; classic client via `DATABASE_URL`, no driver adapter) — the same major that runs the other production project on this server. Do **not** run `npm install prisma@latest` (or any `@latest`/`@next`) on the server: Prisma 8 is still an RC and Prisma 7 needs the mariadb adapter, both of which break this build. Always deploy with `npm ci` (installs exactly what `package-lock.json` pins).
 >
-> If you previously installed on the server, remove the Prisma 8 install first:
+> If you previously installed Prisma 7/8 on the server, clean it out first:
 > ```bash
-> rm -rf node_modules
-> npm ci                 # installs pinned Prisma 7.10.1, then runs `prisma generate`
-> npx prisma --version   # must print: prisma : 7.10.1
+> rm -rf node_modules .next
+> npm ci                 # installs pinned Prisma 6.19.3, then runs `prisma generate`
+> npx prisma --version   # must print: prisma : 6.19.3
 > ```
 > (`npm run clean-install` does the full reset including regenerating the lockfile — only use it if `npm ci` reports lockfile/`package.json` out of sync, then commit the regenerated `package-lock.json`.)
 
@@ -44,23 +45,15 @@ npm run admin:create -- --name "Admin" --phone 09120000000 --password "a-strong-
 ```
 **Change the seeded admin password (`admin123`) immediately after the first login.**
 
-## 2b. Troubleshooting: Prisma 45028 / P2039 "pool failed to retrieve a connection"
+## 2b. Troubleshooting: database connection fails at build time
 
-Symptom during `npm run build` (prerendering pages that read settings via `src/lib/server/settings.ts`):
-
-```
-Invalid `prisma.setting.findMany()` invocation:
-Database error. Code: `45028`. Message: `pool failed to retrieve a connection from pool
-    (pool connections: active=0 idle=0 limit=10)`
-```
-
-45028 (`ER_GET_CONNECTION_TIMEOUT`) is a *wrapper*, not the root cause: the mariadb driver throws it when no connection could be acquired within `acquireTimeout`, and the real error (`Access denied` 1045, `ECONNREFUSED`, RSA key failure) is hidden in `cause`. The app now logs that real cause (`[db] pool connection error ...`), and `npm run db:check` prints it directly. Run in order:
+History: under Prisma 7 + `@prisma/adapter-mariadb` the build died during prerendering with `P2039 / 45028 "pool failed to retrieve a connection from pool (active=0 idle=0)"` — a wrapper hiding the real cause (`Access denied` 1045, `ECONNREFUSED`, or the RSA exchange of a fresh `caching_sha2_password` account). The project now runs the Prisma 6 classic client (same major as the other production project on this server), which connects via `DATABASE_URL` with its built-in connector. If a connection failure appears at build time, diagnose with the app's own path:
 
 ```bash
 # 1) Is MySQL/MariaDB running and listening where .env says?
 ss -tlnp | grep -E '3306|3307'        # or: systemctl status mysql mariadb
 
-# 2) Can the app user log in at all (completes the first caching_sha2_password login)?
+# 2) Can the app itself connect (Prisma 6 client via DATABASE_URL)?
 npm run db:check
 
 # 3) Only then build.
@@ -71,12 +64,11 @@ Typical causes and fixes:
 
 | `db:check` prints | Meaning | Fix |
 | --- | --- | --- |
-| `errno=1045 Access denied` | Wrong password, or user has no grant for this host | Fix `DB_PASSWORD` (raw, single-quoted if it has `&$#`); ensure the grant covers `127.0.0.1`/`localhost` as used in `DB_HOST` |
-| `ECONNREFUSED` / `ETIMEDOUT` | Nothing listening on `DB_HOST:DB_PORT` | Start MySQL/MariaDB, or correct `DB_HOST`/`DB_PORT` |
-| `RSA public key is not available` | Fresh `caching_sha2_password` account, first login never completed | App pool sets `allowPublicKeyRetrieval=true`; also run `npm run db:check` once so the server caches the auth |
-| `errno=1049 Unknown database` | `DB_DATABASE` does not exist | Create the database or fix the name |
+| `P1000 Authentication failed` | Wrong password in `DATABASE_URL`, or user has no grant for this host | Fix the URL-encoded password in `DATABASE_URL` so it matches `DB_PASSWORD` (raw); ensure the grant covers `127.0.0.1` as used in `DB_HOST` |
+| `P1001 Can't reach database server` | Nothing listening on `DB_HOST:DB_PORT` | Start MySQL/MariaDB, or correct `DB_HOST`/`DB_PORT` |
+| `P1003 Database does not exist` | `DB_DATABASE` does not exist | Create the database or fix the name |
 
-Env rules that must hold on the server: `DB_PASSWORD` is the **raw** password (never URL-encoded); `DATABASE_URL`'s password portion **must** be URL-encoded (`&`→`%26`, `@`→`%40`, `#`→`%23`, …) and host must match `DB_HOST`; use `127.0.0.1`, not `localhost`. Keep exactly **one** `DATABASE_URL` line.
+Env rules that must hold on the server: `DATABASE_URL` is the connection the app uses — its password portion **must** be URL-encoded (`&`→`%26`, `@`→`%40`, `#`→`%23`, …) and its host must match `DB_HOST`; keep `DB_*` in sync (`DB_PASSWORD` raw, never encoded); use `127.0.0.1`, not `localhost`; keep exactly **one** `DATABASE_URL` line. `?allowPublicKeyRetrieval=true` may be appended to `DATABASE_URL` for a fresh `caching_sha2_password` account.
 
 ## 3. Nginx (important for security)
 The app trusts `X-Real-IP` / the first `X-Forwarded-For` hop for rate limiting, login lockouts and per-IP download-link limits. Nginx must **overwrite** these headers so clients cannot spoof them, and the app port must not be reachable directly from the internet.

@@ -13,30 +13,20 @@
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+
 import { S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import { hash } from "@node-rs/argon2";
 import { imageSize } from "image-size";
-import { PrismaClient, type CourseFormat, type CourseLevel } from "../src/generated/prisma/client";
+import { PrismaClient, type CourseFormat, type CourseLevel } from "@prisma/client";
 import { jalaliToGregorian, JALALI_MONTHS } from "../src/lib/jalali-convert";
 import { articles } from "./seed-data/articles";
 import { courseCategories, courses } from "./seed-data/courses";
 import { services } from "./seed-data/services";
 import { credentials, education, honors, stats, testimonials, timeline } from "./seed-data/about";
 
-const db = new PrismaClient({
-  adapter: new PrismaMariaDb({
-    host: process.env.DB_HOST ?? "127.0.0.1",
-    port: Number(process.env.DB_PORT ?? 3306),
-    user: process.env.DB_USERNAME ?? "root",
-    password: process.env.DB_PASSWORD ?? "",
-    database: process.env.DB_DATABASE ?? "shiasi",
-    allowPublicKeyRetrieval: true,
-    // Must match src/lib/server/db.ts: TIMESTAMP columns hold UTC.
-    timezone: "Z",
-  }),
-});
+// Prisma 6 classic client — connects via DATABASE_URL (schema.prisma).
+const db = new PrismaClient();
 
 const s3 = new S3Client({
   endpoint: process.env.S3_ENDPOINT,

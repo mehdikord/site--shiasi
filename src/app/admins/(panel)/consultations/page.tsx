@@ -9,7 +9,7 @@ import { SearchInput } from "@/components/admin/data/search-input";
 import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader, Panel } from "@/components/admin/page-header";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma } from "@prisma/client";
 import { formatRelative } from "@/lib/jalali";
 import { consultationStatusMeta } from "@/lib/labels";
 import { toLatinDigits } from "@/lib/phone";

@@ -6,7 +6,7 @@ import type { MediaFolderItem, MediaItem, MediaKindName } from "@/lib/media";
 import { adminAction, invalid, parseId } from "@/lib/server/action";
 import { db } from "@/lib/server/db";
 import { createFolder, deleteFolder, deleteMedia, toFolderItem, toMediaItem, updateFolder, updateMedia } from "@/lib/server/media-service";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma } from "@prisma/client";
 
 const PAGE_SIZE = 40;
 

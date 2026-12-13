@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import { fileTypeFromBuffer } from "file-type";
 import { imageSize } from "image-size";
 import { revalidateTag } from "next/cache";
-import { MediaKind, type Media, type MediaFolder } from "@/generated/prisma/client";
+import { MediaKind, type Media, type MediaFolder } from "@prisma/client";
 import { asciiSlug } from "@/lib/slug";
 import { MEDIA_MAX_BYTES, MEDIA_TYPES, RESERVED_ROOT_SLUGS, mediaUrl, type MediaFolderItem, type MediaItem } from "@/lib/media";
 import { UserFacingError } from "./action";

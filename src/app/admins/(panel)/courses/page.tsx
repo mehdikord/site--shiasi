@@ -11,7 +11,7 @@ import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma } from "@prisma/client";
 import { mediaUrl } from "@/lib/media";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { db } from "@/lib/server/db";

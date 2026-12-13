@@ -1,64 +1,52 @@
 /**
- * Warm-up: completes the first `caching_sha2_password` login for the app user
- * so `next build` prerendering does not fail with Prisma error 45028 /
- * P2039 ("pool failed to retrieve a connection from pool (active=0 idle=0)").
+ * Warm-up: completes the first successful login for the app user so
+ * `next build` prerendering does not fail on a cold database.
  *
  * Equivalent to the connectivity half of `npm run db:check`; kept as a
  * separate, minimal step for the deploy script. Run once on the server
  * after `npm ci`, before `npm run build`:
  *
  *   npm run db:check      # preferred: prints the real cause on failure
- *   npx tsx scripts/db-warmup.ts
+ *   npm run db:warmup
  *
- * Reads the same DB_* variables as the app (see src/lib/server/env.ts).
- * No password material is printed.
+ * Uses the app's own path (Prisma 6 classic client via DATABASE_URL,
+ * see prisma/schema.prisma). No password material is printed.
  */
 import "dotenv/config";
-import mariadb from "mariadb";
+import { PrismaClient } from "@prisma/client";
 
 async function main(): Promise<void> {
   const host = process.env.DB_HOST ?? "127.0.0.1";
   const port = Number(process.env.DB_PORT ?? 3306);
   const user = process.env.DB_USERNAME ?? "";
-  const password = process.env.DB_PASSWORD ?? "";
   const database = process.env.DB_DATABASE ?? "";
 
+  if (!process.env.DATABASE_URL) {
+    console.error("[db:warmup] DATABASE_URL is not set in .env");
+    process.exit(1);
+  }
   if (!user || !database) {
-    console.error("[db-warmup] DB_USERNAME and DB_DATABASE must be set in .env");
+    console.error("[db:warmup] DB_USERNAME and DB_DATABASE must be set in .env");
     process.exit(1);
   }
 
-  const pool = mariadb.createPool({
-    host,
-    port,
-    user,
-    password,
-    database,
-    connectionLimit: 1,
-    acquireTimeout: 30_000,
-    allowPublicKeyRetrieval: true,
-    connectTimeout: 10_000,
-  });
-
+  const db = new PrismaClient();
   try {
-    const rows = await pool.query("SELECT 1 AS ok");
-    // The mariadb driver returns BIGINT columns as `bigint` (1n), not number.
-    const ok = Array.isArray(rows) && Number(rows[0]?.ok ?? 0) === 1;
+    const rows = await db.$queryRaw<{ ok: number | bigint }[]>`SELECT 1 AS ok`;
+    const ok = Number(rows[0]?.ok ?? 0) === 1;
     console.log(
       ok
-        ? `[db-warmup] OK — first login completed for user "${user}" on ${host}:${port}/${database}`
-        : "[db-warmup] Query returned an unexpected result"
+        ? `[db:warmup] OK — first login completed for user "${user}" on ${host}:${port}/${database}`
+        : "[db:warmup] Query returned an unexpected result"
     );
     if (!ok) process.exitCode = 1;
   } catch (err) {
-    const e = err as { code?: string; errno?: number; sqlMessage?: string; message?: string };
-    console.error(
-      `[db-warmup] FAILED code=${e.code ?? "?"} errno=${e.errno ?? "?"}: ${e.sqlMessage ?? e.message ?? "unknown error"}`
-    );
-    console.error("[db-warmup] Run `npm run db:check` for the detailed cause and fix hint.");
+    const e = err as { code?: string; message?: string };
+    console.error(`[db:warmup] FAILED code=${e.code ?? "?"}: ${e.message ?? "unknown error"}`);
+    console.error("[db:warmup] Run `npm run db:check` for the detailed cause and fix hint.");
     process.exitCode = 1;
   } finally {
-    await pool.end().catch(() => undefined);
+    await db.$disconnect().catch(() => undefined);
   }
 }
 

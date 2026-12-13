@@ -1,7 +1,7 @@
 import "server-only";
 import type { MediaValue } from "@/components/admin/media/media-picker";
 import type { ServiceFormValues } from "@/components/admin/services/types";
-import type { Media } from "@/generated/prisma/client";
+import type { Media } from "@prisma/client";
 import { db } from "@/lib/server/db";
 import { toMediaItem } from "@/lib/server/media-service";
 

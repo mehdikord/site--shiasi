@@ -7,9 +7,8 @@
  * lockout and signs out all of its sessions.
  */
 import "dotenv/config";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { hash } from "@node-rs/argon2";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { normalizeIranMobile } from "../src/lib/phone";
 
 const ARGON = { memoryCost: 19456, timeCost: 2, parallelism: 1 } as const;
@@ -37,17 +36,8 @@ async function main() {
   if (!phone) fail("--phone must be a valid Iranian mobile number (09xxxxxxxxx).");
   if (password.length < 8 || password.length > 128) fail("--password must be 8–128 characters.");
 
-  const db = new PrismaClient({
-    adapter: new PrismaMariaDb({
-      host: process.env.DB_HOST ?? "127.0.0.1",
-      port: Number(process.env.DB_PORT ?? 3306),
-      user: process.env.DB_USERNAME ?? "root",
-      password: process.env.DB_PASSWORD ?? "",
-      database: process.env.DB_DATABASE ?? "shiasi",
-      allowPublicKeyRetrieval: true,
-      timezone: "Z", // TIMESTAMP columns hold UTC (same as src/lib/server/db.ts)
-    }),
-  });
+  // Prisma 6 classic client — connects via DATABASE_URL (schema.prisma).
+  const db = new PrismaClient();
 
   try {
     const hashed = await hash(password, ARGON);

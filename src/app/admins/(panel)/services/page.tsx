@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { ServicesTable } from "@/components/admin/services/services-table";
 import { Button } from "@/components/ui/button";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma } from "@prisma/client";
 import { toFa } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
 import { requireAdmin } from "@/lib/server/admin-auth";

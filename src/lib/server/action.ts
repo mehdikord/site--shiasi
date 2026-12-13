@@ -3,7 +3,7 @@ import { refresh, updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import type { ActionFail, ActionResult, FieldErrors } from "@/lib/action";
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@prisma/client";
 import { assertAdmin, UnauthorizedError, type AdminIdentity } from "./admin-auth";
 
 export class UserFacingError extends Error {}
