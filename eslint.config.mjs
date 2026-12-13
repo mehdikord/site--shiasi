@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored React Bits components (installed via the shadcn registry).
     "src/components/reactbits/**",
+    "src/generated/**",
   ]),
 ]);
 

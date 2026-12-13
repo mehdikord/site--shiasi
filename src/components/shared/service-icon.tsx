@@ -1,5 +1,5 @@
 import { Baby, Brain, GraduationCap, HeartHandshake, Armchair, UserRound, UsersRound, Video } from "lucide-react";
-import type { ServiceIcon as ServiceIconName } from "@/lib/data/services";
+import type { ServiceIcon as ServiceIconName } from "@/lib/public-types";
 
 const map = {
   brain: Brain,
@@ -13,6 +13,6 @@ const map = {
 } as const;
 
 export function ServiceIcon({ name, className }: { name: ServiceIconName; className?: string }) {
-  const Icon = map[name];
+  const Icon = map[name] ?? Brain;
   return <Icon className={className} strokeWidth={1.7} />;
 }

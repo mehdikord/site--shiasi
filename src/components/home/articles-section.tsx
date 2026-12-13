@@ -3,10 +3,14 @@ import { ArrowUpLeft } from "lucide-react";
 import { ArticleCard } from "@/components/shared/article-card";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { articles } from "@/lib/data/articles";
+import { getArticles } from "@/lib/server/queries/articles";
 
-export function ArticlesSection() {
-  const [featured, ...rest] = articles;
+export async function ArticlesSection() {
+  const articles = await getArticles();
+  if (articles.length === 0) return null;
+  // Featured article first (if any), then the newest ones.
+  const featured = articles.find((a) => a.featured) ?? articles[0];
+  const rest = articles.filter((a) => a.id !== featured.id);
   return (
     <section id="articles" className="relative bg-sand-100/70 py-24 md:py-32">
       <div className="container-x">

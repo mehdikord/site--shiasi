@@ -4,10 +4,11 @@ import { CourseCard } from "@/components/shared/course-card";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
-import { courseCategories, courses } from "@/lib/data/courses";
+import { getCourseCategories, getFeaturedCourses } from "@/lib/server/queries/courses";
 
-export function CoursesSection() {
-  const popular = courses.filter((c) => c.popular).slice(0, 4);
+export async function CoursesSection() {
+  const [popular, courseCategories] = await Promise.all([getFeaturedCourses(4), getCourseCategories()]);
+  if (popular.length === 0) return null;
 
   return (
     <section id="courses" className="relative py-24 md:py-32">

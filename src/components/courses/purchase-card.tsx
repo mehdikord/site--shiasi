@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { isValidIranMobile } from "@/components/shared/consultation-form";
-import type { Course } from "@/lib/data/courses";
+import { isValidIranMobile } from "@/lib/phone";
+import type { CourseDetail as Course } from "@/lib/public-types";
 import { discountPercent, formatPrice, toFa } from "@/lib/format";
 
 export function PurchaseCard({ course }: { course: Course }) {
@@ -47,15 +47,7 @@ export function PurchaseCard({ course }: { course: Course }) {
 
   return (
     <div className="flex flex-col gap-5 rounded-[2rem] bg-white p-4 shadow-[0_40px_90px_-50px_rgba(30,70,64,0.5)] ring-1 ring-sage-100">
-      <div className="relative aspect-video overflow-hidden rounded-[1.5rem]">
-        <Image src={course.image} alt={course.title} fill sizes="400px" className="object-cover" />
-        <div className="absolute inset-0 grid place-items-center bg-sage-950/30">
-          <span className="grid size-16 place-items-center rounded-full bg-white/90 text-sage-700 shadow-xl transition hover:scale-110">
-            <PlayCircle className="size-8" />
-          </span>
-        </div>
-        <span className="absolute bottom-3 start-3 rounded-full bg-sage-950/50 px-3 py-1 text-xs text-white backdrop-blur">پیش‌نمایش رایگان</span>
-      </div>
+      <CoursePreview course={course} />
 
       <div className="flex flex-col gap-1 px-2">
         <div className="flex items-center justify-between">
@@ -64,8 +56,8 @@ export function PurchaseCard({ course }: { course: Course }) {
             <span className="rounded-full bg-lavender-500 px-2.5 py-1 text-xs font-bold text-white">{toFa(off)}٪ تخفیف</span>
           )}
         </div>
-        {course.salePrice && <span className="text-sm text-sage-900/40 line-through">{formatPrice(course.price)}</span>}
-        <span className="text-3xl font-black text-sage-800">{formatPrice(final)}</span>
+        {course.salePrice != null && <span className="text-sm text-sage-900/40 line-through">{formatPrice(course.price)}</span>}
+        <span className="text-3xl font-black text-sage-800">{final === 0 ? "رایگان" : formatPrice(final)}</span>
       </div>
 
       <Dialog
@@ -171,6 +163,39 @@ export function PurchaseCard({ course }: { course: Course }) {
           گواهی معتبر پایان دوره
         </li>
       </ul>
+    </div>
+  );
+}
+
+function CoursePreview({ course }: { course: Course }) {
+  const [playing, setPlaying] = useState(false);
+  if (playing && course.previewVideo) {
+    return (
+      <div className="relative aspect-video overflow-hidden rounded-[1.5rem] bg-black">
+        <video controls autoPlay playsInline preload="metadata" poster={course.image} className="size-full object-contain">
+          <source src={course.previewVideo.url} type={course.previewVideo.mimeType} />
+        </video>
+      </div>
+    );
+  }
+  return (
+    <div className="relative aspect-video overflow-hidden rounded-[1.5rem]">
+      <Image src={course.image} alt={course.title} fill sizes="400px" className="object-cover" />
+      {course.previewVideo && (
+        <>
+          <button
+            type="button"
+            onClick={() => setPlaying(true)}
+            className="absolute inset-0 grid place-items-center bg-sage-950/30 transition hover:bg-sage-950/40"
+            aria-label="پخش ویدیوی معرفی دوره"
+          >
+            <span className="grid size-16 place-items-center rounded-full bg-white/90 text-sage-700 shadow-xl transition hover:scale-110">
+              <PlayCircle className="size-8" />
+            </span>
+          </button>
+          <span className="pointer-events-none absolute bottom-3 start-3 rounded-full bg-sage-950/50 px-3 py-1 text-xs text-white backdrop-blur">ویدیوی معرفی</span>
+        </>
+      )}
     </div>
   );
 }

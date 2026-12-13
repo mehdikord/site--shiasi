@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T00:00:00.000Z",
+  "title": "Design System: Dr. Yasaman Shiasi",
+  "extensions": {
+    "colorMeta": {
+      "sage-primary": {
+        "role": "primary",
+        "displayName": "Garden Sage",
+        "canonical": "oklch(0.52 0.055 170)",
+        "tonalRamp": [
+          "oklch(0.2 0.025 200)",
+          "oklch(0.27 0.032 195)",
+          "oklch(0.36 0.04 185)",
+          "oklch(0.44 0.048 175)",
+          "oklch(0.52 0.055 170)",
+          "oklch(0.6 0.06 170)",
+          "oklch(0.8 0.05 165)",
+          "oklch(0.94 0.02 160)"
+        ]
+      },
+      "sage-deep": {
+        "role": "primary",
+        "displayName": "Deep Sage",
+        "canonical": "oklch(0.44 0.048 175)",
+        "tonalRamp": [
+          "oklch(0.2 0.025 200)",
+          "oklch(0.27 0.032 195)",
+          "oklch(0.36 0.04 185)",
+          "oklch(0.44 0.048 175)",
+          "oklch(0.52 0.055 170)",
+          "oklch(0.62 0.055 172)",
+          "oklch(0.82 0.045 165)",
+          "oklch(0.95 0.018 162)"
+        ]
+      },
+      "sage-ink": {
+        "role": "neutral",
+        "displayName": "Sage Ink",
+        "canonical": "oklch(0.27 0.032 195)",
+        "tonalRamp": [
+          "oklch(0.2 0.025 200)",
+          "oklch(0.27 0.032 195)",
+          "oklch(0.36 0.04 185)",
+          "oklch(0.44 0.048 175)",
+          "oklch(0.6 0.06 170)",
+          "oklch(0.78 0.045 168)",
+          "oklch(0.9 0.03 162)",
+          "oklch(0.96 0.015 160)"
+        ]
+      },
+      "sage-night": {
+        "role": "neutral",
+        "displayName": "Sage Night",
+        "canonical": "oklch(0.2 0.025 200)",
+        "tonalRamp": [
+          "oklch(0.2 0.025 200)",
+          "oklch(0.27 0.032 195)",
+          "oklch(0.36 0.04 185)",
+          "oklch(0.44 0.048 175)",
+          "oklch(0.56 0.052 172)",
+          "oklch(0.72 0.05 167)",
+          "oklch(0.88 0.035 163)",
+          "oklch(0.96 0.015 160)"
+        ]
+      },
+      "sage-mist": {
+        "role": "neutral",
+        "displayName": "Sage Mist",
+        "canonical": "oklch(0.94 0.02 160)",
+        "tonalRamp": [
+          "oklch(0.44 0.048 175)",
+          "oklch(0.52 0.055 170)",
+          "oklch(0.6 0.06 170)",
+          "oklch(0.7 0.06 167)",
+          "oklch(0.8 0.05 165)",
+          "oklch(0.88 0.035 163)",
+          "oklch(0.94 0.02 160)",
+          "oklch(0.97 0.012 160)"
+        ]
+      },
+      "lavender-accent": {
+        "role": "secondary",
+        "displayName": "Lavender Thread",
+        "canonical": "oklch(0.66 0.08 300)",
+        "tonalRamp": [
+          "oklch(0.48 0.09 300)",
+          "oklch(0.56 0.09 300)",
+          "oklch(0.62 0.085 300)",
+          "oklch(0.66 0.08 300)",
+          "oklch(0.74 0.07 300)",
+          "oklch(0.82 0.06 300)",
+          "oklch(0.9 0.04 300)",
+          "oklch(0.95 0.02 300)"
+        ]
+      },
+      "lavender-soft": {
+        "role": "secondary",
+        "displayName": "Lavender Soft",
+        "canonical": "oklch(0.93 0.025 300)",
+        "tonalRamp": [
+          "oklch(0.52 0.09 300)",
+          "oklch(0.62 0.08 300)",
+          "oklch(0.72 0.07 300)",
+          "oklch(0.8 0.06 300)",
+          "oklch(0.86 0.045 300)",
+          "oklch(0.9 0.04 300)",
+          "oklch(0.93 0.025 300)",
+          "oklch(0.96 0.015 300)"
+        ]
+      },
+      "sand-bg": {
+        "role": "neutral",
+        "displayName": "Sand Room",
+        "canonical": "oklch(0.975 0.008 85)",
+        "tonalRamp": [
+          "oklch(0.72 0.06 70)",
+          "oklch(0.8 0.05 80)",
+          "oklch(0.86 0.04 75)",
+          "oklch(0.9 0.014 85)",
+          "oklch(0.945 0.012 80)",
+          "oklch(0.96 0.014 80)",
+          "oklch(0.975 0.008 85)",
+          "oklch(0.985 0.006 85)"
+        ]
+      },
+      "sand-card": {
+        "role": "neutral",
+        "displayName": "Sand Card",
+        "canonical": "oklch(0.993 0.004 85)",
+        "tonalRamp": [
+          "oklch(0.72 0.06 70)",
+          "oklch(0.82 0.05 78)",
+          "oklch(0.9 0.014 85)",
+          "oklch(0.945 0.012 80)",
+          "oklch(0.96 0.014 80)",
+          "oklch(0.975 0.008 85)",
+          "oklch(0.985 0.006 85)",
+          "oklch(0.993 0.004 85)"
+        ]
+      },
+      "sand-border": {
+        "role": "neutral",
+        "displayName": "Sand Border",
+        "canonical": "oklch(0.9 0.014 85)",
+        "tonalRamp": [
+          "oklch(0.72 0.06 70)",
+          "oklch(0.8 0.05 80)",
+          "oklch(0.86 0.04 75)",
+          "oklch(0.9 0.014 85)",
+          "oklch(0.945 0.012 80)",
+          "oklch(0.96 0.014 80)",
+          "oklch(0.975 0.008 85)",
+          "oklch(0.985 0.006 85)"
+        ]
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "oklch(0.99 0.005 85)",
+        "tonalRamp": [
+          "oklch(0.72 0.06 70)",
+          "oklch(0.86 0.04 75)",
+          "oklch(0.925 0.02 160)",
+          "oklch(0.96 0.014 80)",
+          "oklch(0.975 0.008 85)",
+          "oklch(0.985 0.006 85)",
+          "oklch(0.99 0.005 85)",
+          "oklch(0.995 0.003 85)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headlines on photo surfaces only; Vazirmatn black, two balanced lines." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles (SectionHeading) on sand or dark grounds." },
+      "title": { "displayName": "Title", "purpose": "Card titles and list leads." },
+      "body": { "displayName": "Body", "purpose": "Persian body copy at 1.9–2.05 line-height, measure near 65–75ch." },
+      "label": { "displayName": "Label", "purpose": "Eyebrow chips, trust chips, and button labels." }
+    },
+    "shadows": [
+      { "name": "header-float", "value": "0 8px 30px -12px rgba(30,58,58,0.18)", "purpose": "Frosted header bar once scrolled; a green-tinted haze, never a hard edge." },
+      { "name": "hero-lift", "value": "0 18px 40px -12px rgba(0,0,0,0.55)", "purpose": "Primary booking pill over photography." },
+      { "name": "dark-wash", "value": "0 8px 30px -12px rgba(0,0,0,0.4)", "purpose": "Unscrolled header over the home hero, paired with sage-night 35% fill and blur." }
+    ],
+    "motion": [
+      { "name": "ease-calm", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default easing for state transitions and the header bar." },
+      { "name": "hero-settle", "value": "gsap power3.out, 2.6s scale 1.14 to 1.04", "purpose": "Landscape breathes into frame once on load; reduced-motion gated." },
+      { "name": "scroll-cue-pulse", "value": "gsap sine.inOut, 1.6s yoyo, y 14", "purpose": "Gentle infinite pulse on the scroll-cue dot; reduced-motion gated." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single filled voice on any screen — booking action on the hero.",
+      "html": "<a class=\"ds-btn-primary\" href=\"/contact#booking\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"m9 16 2 2 4-4\"/></svg><span>رزرو نوبت مشاوره</span></a>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:52px; padding:13px 32px; border-radius:999px; background:oklch(0.52 0.055 170); color:oklch(0.99 0.005 85); font-family:Vazirmatn,ui-sans-serif,system-ui,sans-serif; font-size:16px; font-weight:700; line-height:1.6; text-decoration:none; box-shadow:0 18px 40px -12px rgba(0,0,0,0.55); transition:background .3s cubic-bezier(0.22,1,0.36,1); } .ds-btn-primary:hover { background:oklch(0.44 0.048 175); } .ds-btn-primary:focus-visible { outline:none; box-shadow:0 0 0 3px oklch(0.62 0.06 170 / 0.5), 0 18px 40px -12px rgba(0,0,0,0.55); }"
+    },
+    {
+      "name": "Secondary Button on Dark",
+      "kind": "button",
+      "refersTo": "button-secondary-on-dark",
+      "description": "Ghost pill beside the primary over photography — courses entry on the hero.",
+      "html": "<a class=\"ds-btn-secondary-dark\" href=\"/courses\"><span>مشاهده دوره‌ها</span></a>",
+      "css": ".ds-btn-secondary-dark { display:inline-flex; align-items:center; justify-content:center; height:52px; padding:13px 28px; border-radius:999px; border:1px solid rgba(255,255,255,0.4); background:oklch(0.2 0.025 200 / 0.4); backdrop-filter:blur(12px); color:#fff; font-family:Vazirmatn,ui-sans-serif,system-ui,sans-serif; font-size:16px; font-weight:600; line-height:1.6; text-decoration:none; transition:background .3s cubic-bezier(0.22,1,0.36,1); } .ds-btn-secondary-dark:hover { background:rgba(255,255,255,0.15); } .ds-btn-secondary-dark:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(255,255,255,0.7); }"
+    },
+    {
+      "name": "Trust Chip",
+      "kind": "chip",
+      "refersTo": "chip-trust",
+      "description": "Read-only trust fact pill over imagery (confidentiality, evidence-based, session modes).",
+      "html": "<span class=\"ds-chip-trust\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/></svg><span>محرمانگی کامل</span></span>",
+      "css": ".ds-chip-trust { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.25); background:oklch(0.2 0.025 200 / 0.45); backdrop-filter:blur(12px); color:#fff; font-family:Vazirmatn,ui-sans-serif,system-ui,sans-serif; font-size:12px; font-weight:500; line-height:1.6; } .ds-chip-trust svg { color:oklch(0.8 0.05 165); }"
+    },
+    {
+      "name": "Eyebrow Chip (Light)",
+      "kind": "chip",
+      "refersTo": "chip-eyebrow-light",
+      "description": "SectionHeading signature pill on sand surfaces.",
+      "html": "<span class=\"ds-chip-eyebrow\"><span class=\"ds-dot\"></span><span>خدمات ما</span></span>",
+      "css": ".ds-chip-eyebrow { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:oklch(0.94 0.02 160); color:oklch(0.44 0.048 175); font-family:Vazirmatn,ui-sans-serif,system-ui,sans-serif; font-size:12px; font-weight:600; line-height:1.6; } .ds-dot { width:6px; height:6px; border-radius:999px; background:oklch(0.6 0.06 170); }"
+    },
+    {
+      "name": "Floating Header Bar",
+      "kind": "nav",
+      "refersTo": "button-secondary-on-dark",
+      "description": "Floating pill header; dark wash with white type only over the home hero at rest.",
+      "html": "<header class=\"ds-header\"><span class=\"ds-logo\">دکتر یاسمن شیاسی</span><nav class=\"ds-nav\"><a class=\"ds-nav-link ds-active\" href=\"/\">خانه</a><a class=\"ds-nav-link\" href=\"/services\">خدمات</a><a class=\"ds-nav-link\" href=\"/courses\">دوره‌ها</a></nav></header>",
+      "css": ".ds-header { display:flex; align-items:center; justify-content:space-between; gap:16px; height:64px; padding:0 16px; border-radius:16px; border:1px solid rgba(255,255,255,0.15); background:oklch(0.2 0.025 200 / 0.35); backdrop-filter:blur(12px); font-family:Vazirmatn,ui-sans-serif,system-ui,sans-serif; } .ds-logo { color:#fff; font-size:15px; font-weight:800; } .ds-nav { display:flex; gap:4px; } .ds-nav-link { padding:8px 16px; border-radius:999px; color:rgba(255,255,255,0.8); font-size:14px; font-weight:500; text-decoration:none; transition:color .3s cubic-bezier(0.22,1,0.36,1); } .ds-nav-link:hover { color:#fff; } .ds-nav-link.ds-active { color:#fff; background:rgba(255,255,255,0.15); }"
+    },
+    {
+      "name": "Service Card (Light)",
+      "kind": "card",
+      "refersTo": "chip-eyebrow-light",
+      "description": "Raised sand card with hairline border; elevation comes from border and soft tint, not shadow.",
+      "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">مشاوره فردی</h3><p class=\"ds-card-body\">فضایی امن و محرمانه برای گفت‌وگو درباره‌ی دغدغه‌ها و احساسات شما.</p></article>",
+      "css": ".ds-card { padding:24px; border-radius:16px; border:1px solid oklch(0.9 0.014 85); background:oklch(0.993 0.004 85); font-family:Vazirmatn,ui-sans-serif,system-ui,sans-serif; } .ds-card-title { margin:0 0 8px; color:oklch(0.27 0.032 195); font-size:20px; font-weight:800; line-height:1.8; } .ds-card-body { margin:0; color:oklch(0.36 0.04 185); font-size:16px; line-height:2; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Garden Consult",
+    "overview": "The site is a calm garden room for a clinical practice: warm sand walls, deep sage shadows, and living green landscape photography that carries the feeling before a single word is read. Every screen should feel like exhaling — generous air, soft pill shapes, and type set in large confident Vazirmatn that a distressed visitor on a phone can read without squinting. Beauty is in service of reassurance: nothing here shouts, nothing pressures, and nothing trades legibility for decoration. The system's signature move is the duet of landscape and guarantee: a photograph of real green depth holds the emotion, while a deep sage-950 gradient guarantees that white type over it always passes contrast. The home hero proved the rule the hard way — a pale bright-sky photo with white type is the one image treatment this system refuses.",
+    "keyCharacteristics": [
+      "Sage green is the voice; lavender is a whispered accent (≤10% of any screen), sand is the quiet room everything sits in.",
+      "Photography is full-bleed and alive (hills, lakes, forests), always darkened toward the text side with sage-night gradients.",
+      "Type is Vazirmatn black for display, never condensed, never tracked out; Fraunces italic appears only in the Latin logo line.",
+      "Controls are pills with hairline white/25 borders on dark surfaces and soft offset shadows — tactile and confident, never sharp-cornered.",
+      "Motion is slow breathing: 2.6s settle-ins, ease-calm scrubs, and a 1.6s scroll-cue pulse — everything gated on prefers-reduced-motion.",
+      "Persian RTL everywhere, with Persian digits and Jalali dates; layout mirrors, it does not merely flip."
+    ],
+    "rules": [
+      { "name": "The Lavender Whisper Rule", "body": "Lavender never carries body text alone and never exceeds a tenth of any screen — its rarity is what makes it feel calm rather than whimsical.", "section": "colors" },
+      { "name": "The Gradient Guarantee Rule", "body": "No white text ever sits on a photograph without a sage-night gradient behind it — 100% at the RTL text edge, fading only where the landscape is meant to breathe. If the gradient can't guarantee 4.5:1, the photo changes, not the type.", "section": "colors" },
+      { "name": "The Tint, Never Gray Rule", "body": "Secondary text is always a sage or sand tint of the hue it sits on (sage-100 slogan on sage-night, white/90 support on the gradient). Neutral gray text is banned — it reads as a different, colder website pasted in.", "section": "colors" },
+      { "name": "The One Voice Rule", "body": "Vazirmatn speaks Persian; Fraunces italic whispers the single Latin brand line in the logo. No other display face may enter a public surface.", "section": "typography" },
+      { "name": "The No-Tracking Rule", "body": "Letter-spacing is 0 on all Persian text. Tracking Persian script breaks letter connections and trust alike.", "section": "typography" },
+      { "name": "The Soft-Shadow Rule", "body": "Every shadow in the system is wide, low-contrast, and tinted toward sage. A crisp black drop shadow is an automatic reject — it belongs to a document, not a garden.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do guarantee every white word over photography with a sage-night gradient (100% at the text edge) — audit contrast before shipping any new photo.",
+      "Do keep the primary action a single filled sage pill, 52px tall, above the fold at 390×844 and 1440×900.",
+      "Do set Persian body copy at line-height 1.9–2.05 and display type in Vazirmatn black with text-balance.",
+      "Do use hairline white/25 + backdrop-blur chips to carry trust facts over imagery.",
+      "Do gate every animation (GSAP scrubs, pulses, Magnet) behind prefers-reduced-motion and keep content visible without JavaScript.",
+      "Do tint secondary text from its ground's hue (sage-100, white/90) — never introduce neutral gray."
+    ],
+    "donts": [
+      "Don't place white (or white/80) type on a pale sky, bright water, or light sand photograph — the original invisible-header failure; change the photo or deepen the gradient, never shrink the type.",
+      "Don't let the dark-hero header treatment leak to inner pages: light type at rest belongs only over the home hero (pathname === \"/\"), elsewhere the header is sage-ink on sand.",
+      "Don't use lavender for body text or exceed ~10% of a screen with it.",
+      "Don't track out Persian letter-spacing or set Persian in any face but Vazirmatn.",
+      "Don't use crisp black drop shadows, sharp corners on interactive elements, or scale-transforms on pills.",
+      "Don't animate content from hidden as the default state — no-JS and reduced-motion visitors must see the full hero instantly."
+    ]
+  }
+}

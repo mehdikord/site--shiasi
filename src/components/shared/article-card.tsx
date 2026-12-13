@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft, Clock } from "lucide-react";
-import type { Article } from "@/lib/data/articles";
+import type { ArticleSummary } from "@/lib/public-types";
 import { cn } from "@/lib/utils";
 
 export function ArticleCard({
@@ -9,7 +9,7 @@ export function ArticleCard({
   size = "md",
   className,
 }: {
-  article: Article;
+  article: ArticleSummary;
   size?: "md" | "lg";
   className?: string;
 }) {
@@ -65,7 +65,7 @@ export function ArticleCard({
   );
 }
 
-function Meta({ article, light }: { article: Article; light?: boolean }) {
+function Meta({ article, light }: { article: ArticleSummary; light?: boolean }) {
   return (
     <div className={cn("flex items-center gap-3 text-xs", light ? "text-white/75" : "text-sage-900/55")}>
       <span

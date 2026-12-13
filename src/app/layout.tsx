@@ -1,12 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Vazirmatn } from "next/font/google";
 import { Direction } from "radix-ui";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
-import { SmoothScroll } from "@/components/layout/smooth-scroll";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { site } from "@/lib/data/site";
+import { getSettings } from "@/lib/server/settings";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -22,23 +19,20 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://drshiasi.ir"),
-  title: {
-    default: `${site.name} | ${site.title}`,
-    template: `%s | ${site.name}`,
-  },
-  description: site.description,
-  keywords: ["روانشناس بالینی", "مشاوره", "روان‌درمانی", "مشاوره آنلاین", "دوره روانشناسی", "دکتر یاسمن شیاسی"],
-  openGraph: {
-    type: "website",
-    locale: "fa_IR",
-    siteName: site.name,
-    title: `${site.name} | ${site.title}`,
-    description: site.description,
-    images: ["/images/hero-lake.jpg"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { general, seo } = await getSettings();
+  const defaultTitle = `${general.siteName} | ${general.siteTitle}`;
+  return {
+    metadataBase: new URL(process.env.APP_URL ?? "https://drshiasi.ir"),
+    title: { default: defaultTitle, template: seo.titleTemplate.includes("%s") ? seo.titleTemplate : `%s | ${general.siteName}` },
+    description: general.description,
+    keywords: seo.keywords,
+    applicationName: general.brand || general.siteName,
+    openGraph: { type: "website", locale: "fa_IR", siteName: general.siteName, title: defaultTitle, description: general.description },
+    twitter: { card: "summary_large_image" },
+    formatDetection: { telephone: false },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#f7f5f0",
@@ -50,10 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <Direction.Provider dir="rtl">
           <TooltipProvider>
-            <SmoothScroll />
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            {children}
             <Toaster position="top-center" dir="rtl" richColors closeButton />
           </TooltipProvider>
         </Direction.Provider>

@@ -7,14 +7,13 @@ import { CourseCard } from "@/components/shared/course-card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { courseCategories, courses, type Course, type CourseCategory } from "@/lib/data/courses";
+import type { CourseCategoryItem, CourseSummary as Course } from "@/lib/public-types";
 import { toFa } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const sorts = {
   newest: { label: "جدیدترین", fn: (a: Course, b: Course) => b.publishedAt.localeCompare(a.publishedAt) },
   popular: { label: "محبوب‌ترین", fn: (a: Course, b: Course) => b.students - a.students },
-  rating: { label: "بیشترین امتیاز", fn: (a: Course, b: Course) => b.rating - a.rating },
   cheap: { label: "ارزان‌ترین", fn: (a: Course, b: Course) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price) },
   expensive: { label: "گران‌ترین", fn: (a: Course, b: Course) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price) },
 } as const;
@@ -23,13 +22,11 @@ type SortKey = keyof typeof sorts;
 const levels = ["مقدماتی", "متوسط", "پیشرفته"] as const;
 const formats = ["ویدیویی", "آنلاین زنده", "حضوری"] as const;
 
-export function CoursesExplorer() {
+export function CoursesExplorer({ courses, categories: courseCategories }: { courses: Course[]; categories: CourseCategoryItem[] }) {
   const router = useRouter();
   const params = useSearchParams();
   const paramCat = params.get("category");
-  const category: CourseCategory | "all" = courseCategories.some((c) => c.slug === paramCat)
-    ? (paramCat as CourseCategory)
-    : "all";
+  const category: string = courseCategories.some((c) => c.slug === paramCat) ? (paramCat as string) : "all";
 
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<string>("all");
@@ -37,8 +34,8 @@ export function CoursesExplorer() {
   const [onlyDiscount, setOnlyDiscount] = useState(false);
   const [sort, setSort] = useState<SortKey>("newest");
 
-  const setCategory = (slug: CourseCategory | "all") => {
-    const url = slug === "all" ? "/courses" : `/courses?category=${slug}`;
+  const setCategory = (slug: string) => {
+    const url = slug === "all" ? "/courses" : `/courses?category=${encodeURIComponent(slug)}`;
     router.replace(url, { scroll: false });
   };
 
@@ -49,11 +46,11 @@ export function CoursesExplorer() {
       .filter((c) => level === "all" || c.level === level)
       .filter((c) => format === "all" || c.format === format)
       .filter((c) => !onlyDiscount || !!c.salePrice)
-      .filter((c) => !q || c.title.includes(q) || c.subtitle.includes(q) || c.description.includes(q))
+      .filter((c) => !q || c.title.includes(q) || c.subtitle.includes(q) || c.categoryLabel.includes(q))
       .sort(sorts[sort].fn);
-  }, [category, level, format, onlyDiscount, query, sort]);
+  }, [courses, category, level, format, onlyDiscount, query, sort]);
 
-  const countFor = (slug: CourseCategory | "all") =>
+  const countFor = (slug: string) =>
     slug === "all" ? courses.length : courses.filter((c) => c.category === slug).length;
 
   const hasFilters = category !== "all" || level !== "all" || format !== "all" || onlyDiscount || query;

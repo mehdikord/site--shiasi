@@ -11,7 +11,7 @@ import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
-import { services, type Service } from "@/lib/data/services";
+import type { ServiceItem as Service } from "@/lib/public-types";
 import { toFa } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -24,10 +24,10 @@ const filters = [
 ] as const;
 type FilterKey = (typeof filters)[number]["key"];
 
-const bookingHref = (s: Service) => (s.slug === "training-courses" ? "/courses" : "/contact#booking");
-const bookingLabel = (s: Service) => (s.slug === "training-courses" ? "مشاهده دوره‌ها" : "رزرو نوبت");
+const bookingHref = (s: Service) => (s.ctaTarget === "courses" ? "/courses" : "/contact#booking");
+const bookingLabel = (s: Service) => (s.ctaTarget === "courses" ? "مشاهده دوره‌ها" : "رزرو نوبت");
 
-export function ServicesGrid() {
+export function ServicesGrid({ services }: { services: Service[] }) {
   const root = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<FilterKey>("all");
   const list = filter === "all" ? services : services.filter((s) => s.modes.includes(filter));
@@ -146,10 +146,12 @@ function ServiceCard({ service: s, index }: { service: Service; index: number })
               </span>
             ))}
           </div>
-          <span className="absolute bottom-4 end-4 flex items-center gap-1.5 rounded-full bg-sage-950/40 px-3 py-1 text-xs text-white backdrop-blur">
-            <Clock className="size-3.5" />
-            {s.duration}
-          </span>
+          {s.duration && (
+            <span className="absolute bottom-4 end-4 flex items-center gap-1.5 rounded-full bg-sage-950/40 px-3 py-1 text-xs text-white backdrop-blur">
+              <Clock className="size-3.5" />
+              {s.duration}
+            </span>
+          )}
         </div>
 
         {/* Body */}
@@ -217,10 +219,12 @@ function ServiceDialog({ service: s, index }: { service: Service; index: number 
                 جلسه {m}
               </span>
             ))}
-            <span className="flex items-center gap-1 rounded-full bg-sage-50 px-3 py-1 text-sage-800">
-              <Clock className="size-3.5" />
-              {s.duration}
-            </span>
+            {s.duration && (
+              <span className="flex items-center gap-1 rounded-full bg-sage-50 px-3 py-1 text-sage-800">
+                <Clock className="size-3.5" />
+                {s.duration}
+              </span>
+            )}
           </div>
           <DialogDescription className="text-right text-[15px] leading-8 text-sage-900/75">{s.description}</DialogDescription>
           <ul className="grid gap-2.5 rounded-2xl bg-sand-100 p-4">

@@ -1,22 +1,19 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, useTransition, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Phone, Send, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { services } from "@/lib/data/services";
+import { submitConsultationAction } from "@/app/(site)/actions";
+import { isValidIranMobile } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
-const toLatinDigits = (v: string) =>
-  v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+export { isValidIranMobile };
 
-export function isValidIranMobile(raw: string) {
-  const v = toLatinDigits(raw).replace(/[\s-]/g, "");
-  return /^(\+98|0098|0)?9\d{9}$/.test(v);
-}
+export type ServiceOption = { slug: string; title: string };
 
 type ConsultationFormProps = {
   variant?: "card" | "glass";
@@ -24,12 +21,15 @@ type ConsultationFormProps = {
   defaultTopic?: string;
   submitLabel?: string;
   className?: string;
+  /** Services offered in the optional topic select. */
+  services?: ServiceOption[];
 };
 
 type Errors = { name?: string; mobile?: string };
 
 /**
- * Free-consultation / call-back request form (mock — no backend).
+ * Free-consultation / call-back request form. Validated on the client for
+ * instant feedback and again on the server (Server Action).
  */
 export function ConsultationForm({
   variant = "card",
@@ -37,13 +37,16 @@ export function ConsultationForm({
   defaultTopic,
   submitLabel = "درخواست مشاوره رایگان",
   className,
+  services = [],
 }: ConsultationFormProps) {
   const id = useId();
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [topic, setTopic] = useState(defaultTopic ?? "");
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "done">("idle");
+  const [pending, startTransition] = useTransition();
+  const [website, setWebsite] = useState("");
   const glass = variant === "glass";
 
   const onSubmit = async (e: FormEvent) => {
@@ -54,11 +57,22 @@ export function ConsultationForm({
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    setStatus("loading");
-    await new Promise((r) => setTimeout(r, 1100));
-    setStatus("done");
-    toast.success("درخواست شما ثبت شد", {
-      description: `${name.trim()} عزیز، همکاران ما به‌زودی برای هماهنگی مشاوره‌ی رایگان با شما تماس می‌گیرند.`,
+    startTransition(async () => {
+      let res;
+      try {
+        res = await submitConsultationAction({ name, phone: mobile, service: topic || undefined, website });
+      } catch {
+        res = { ok: false as const, error: "ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کنید." };
+      }
+      if (!res.ok) {
+        setErrors({ name: res.fieldErrors?.name, mobile: res.fieldErrors?.phone });
+        toast.error(res.error);
+        return;
+      }
+      setStatus("done");
+      toast.success("درخواست شما ثبت شد", {
+        description: `${name.trim()} عزیز، همکاران ما به‌زودی برای هماهنگی مشاوره‌ی رایگان با شما تماس می‌گیرند.`,
+      });
     });
   };
 
@@ -94,7 +108,7 @@ export function ConsultationForm({
   }
 
   const fieldCls = cn(
-    "h-13 rounded-2xl ps-11 text-base md:text-sm",
+    "h-13 rounded-2xl text-base md:text-sm",
     glass
       ? "border-white/20 bg-white/10 text-white placeholder:text-white/50 focus-visible:border-white/50 focus-visible:ring-white/20"
       : "border-sage-100 bg-sand-50 placeholder:text-sage-900/35"
@@ -104,6 +118,11 @@ export function ConsultationForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className={cn("flex flex-col gap-4", className)}>
+      {/* Honeypot: hidden from people, tempting for bots. */}
+      <div aria-hidden="true" className="sr-only">
+        <label htmlFor={`${id}-website`}>Website</label>
+        <input id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+      </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-name`} className={labelCls}>
           نام و نام خانوادگی
@@ -117,7 +136,7 @@ export function ConsultationForm({
             placeholder="مثلاً: سارا محمدی"
             autoComplete="name"
             aria-invalid={!!errors.name}
-            className={fieldCls}
+            className={cn(fieldCls, "ps-11")}
           />
         </div>
         {errors.name && <p className={cn("text-xs", glass ? "text-rose-200" : "text-destructive")}>{errors.name}</p>}
@@ -138,13 +157,13 @@ export function ConsultationForm({
             autoComplete="tel"
             dir="ltr"
             aria-invalid={!!errors.mobile}
-            className={cn(fieldCls, "text-right placeholder:text-right")}
+            className={cn(fieldCls, "ps-3 pe-11 text-right placeholder:text-right")}
           />
         </div>
         {errors.mobile && <p className={cn("text-xs", glass ? "text-rose-200" : "text-destructive")}>{errors.mobile}</p>}
       </div>
 
-      {withTopic && (
+      {withTopic && services.length > 0 && (
         <div className="flex flex-col gap-2">
           <Label className={labelCls}>موضوع مشاوره (اختیاری)</Label>
           <Select value={topic} onValueChange={setTopic}>
@@ -164,14 +183,14 @@ export function ConsultationForm({
 
       <Button
         type="submit"
-        disabled={status === "loading"}
+        disabled={pending}
         className={cn(
           "mt-2 h-13 rounded-2xl text-base font-semibold",
           glass ? "bg-white text-sage-900 hover:bg-sand-100" : "bg-sage-700 hover:bg-sage-800"
         )}
       >
-        {status === "loading" ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-4 -scale-x-100" />}
-        {status === "loading" ? "در حال ثبت..." : submitLabel}
+        {pending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-4 -scale-x-100" />}
+        {pending ? "در حال ثبت..." : submitLabel}
       </Button>
       <p className={cn("text-center text-xs", glass ? "text-white/55" : "text-muted-foreground")}>
         اطلاعات شما کاملاً محرمانه می‌ماند.

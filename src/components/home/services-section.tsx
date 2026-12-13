@@ -9,12 +9,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ServiceIcon } from "@/components/shared/service-icon";
-import { services } from "@/lib/data/services";
+import type { ServiceItem } from "@/lib/public-types";
 import { toFa } from "@/lib/format";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export function ServicesSection() {
+export function ServicesSection({ services }: { services: ServiceItem[] }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(

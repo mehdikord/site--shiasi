@@ -3,9 +3,17 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import BlurText from "@/components/reactbits/BlurText";
 import { ConsultationForm } from "@/components/shared/consultation-form";
 import { Reveal } from "@/components/shared/reveal";
-import { site } from "@/lib/data/site";
+import { getSettings } from "@/lib/server/settings";
 
-export function CtaSection() {
+export async function CtaSection() {
+  const { contact } = await getSettings();
+  const hours = contact.hours[0];
+  const items = [
+    { icon: Phone, label: "تلفن مرکز", value: contact.phone, href: contact.phoneHref, ltr: true },
+    { icon: Mail, label: "ایمیل", value: contact.email, href: contact.email ? `mailto:${contact.email}` : undefined },
+    { icon: MapPin, label: "آدرس", value: contact.address },
+    { icon: Clock, label: "ساعات کاری", value: hours ? `${hours.day} ${hours.time}` : "" },
+  ].filter((c) => c.value);
   return (
     <section id="contact-cta" className="relative py-24 md:py-32">
       <div className="container-x">
@@ -31,12 +39,7 @@ export function CtaSection() {
               </div>
 
               <Reveal stagger={0.08} className="grid gap-3 sm:grid-cols-2">
-                {[
-                  { icon: Phone, label: "تلفن مرکز", value: site.phone, href: site.phoneHref, ltr: true },
-                  { icon: Mail, label: "ایمیل", value: site.email, href: `mailto:${site.email}` },
-                  { icon: MapPin, label: "آدرس", value: "تهران، خیابان ولیعصر" },
-                  { icon: Clock, label: "ساعات کاری", value: "شنبه تا چهارشنبه ۱۰ تا ۲۰" },
-                ].map((c) => {
+                {items.map((c) => {
                   const inner = (
                     <>
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10">

@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpLeft, Clock, PlayCircle, Star, Users } from "lucide-react";
-import type { Course } from "@/lib/data/courses";
-import { getCategoryLabel } from "@/lib/data/courses";
+import { ArrowUpLeft, Clock, Layers, PlayCircle, Users } from "lucide-react";
 import { discountPercent, formatPrice, toFa } from "@/lib/format";
+import type { CourseSummary } from "@/lib/public-types";
 import { cn } from "@/lib/utils";
 
-export function CourseCard({ course, className }: { course: Course; className?: string }) {
+export function CourseCard({ course, className }: { course: CourseSummary; className?: string }) {
   const off = discountPercent(course.price, course.salePrice);
   return (
     <Link
@@ -26,7 +25,7 @@ export function CourseCard({ course, className }: { course: Course; className?: 
         />
         <div className="absolute inset-0 bg-gradient-to-t from-sage-950/45 via-transparent to-transparent" />
         <span className="absolute top-3 start-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-sage-800 backdrop-blur">
-          {getCategoryLabel(course.category)}
+          {course.categoryLabel}
         </span>
         {off > 0 && (
           <span className="absolute top-3 end-3 rounded-full bg-lavender-500 px-2.5 py-1 text-xs font-bold text-white">
@@ -44,18 +43,24 @@ export function CourseCard({ course, className }: { course: Course; className?: 
         <p className="line-clamp-1 text-sm text-sage-900/60">{course.subtitle}</p>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-sage-900/60">
-          <span className="flex items-center gap-1">
-            <Clock className="size-3.5 text-sage-500" />
-            {toFa(course.hours)} ساعت
-          </span>
-          <span className="flex items-center gap-1">
-            <Users className="size-3.5 text-sage-500" />
-            {toFa(course.students.toLocaleString("en-US"))} دانشجو
-          </span>
-          <span className="flex items-center gap-1">
-            <Star className="size-3.5 fill-amber-400 text-amber-400" />
-            {toFa(course.rating)}
-          </span>
+          {course.hours > 0 && (
+            <span className="flex items-center gap-1">
+              <Clock className="size-3.5 text-sage-500" />
+              {toFa(course.hours)} ساعت
+            </span>
+          )}
+          {course.lessonsCount > 0 && (
+            <span className="flex items-center gap-1">
+              <Layers className="size-3.5 text-sage-500" />
+              {toFa(course.lessonsCount)} جلسه
+            </span>
+          )}
+          {course.students > 0 && (
+            <span className="flex items-center gap-1">
+              <Users className="size-3.5 text-sage-500" />
+              {toFa(course.students.toLocaleString("en-US"))} دانشجو
+            </span>
+          )}
         </div>
 
         <div className="mt-auto flex items-end justify-between border-t border-dashed border-sage-100 pt-4">
@@ -66,7 +71,7 @@ export function CourseCard({ course, className }: { course: Course; className?: 
                 <span className="text-base font-extrabold text-sage-800">{formatPrice(course.salePrice)}</span>
               </>
             ) : (
-              <span className="text-base font-extrabold text-sage-800">{formatPrice(course.price)}</span>
+              <span className="text-base font-extrabold text-sage-800">{course.price > 0 ? formatPrice(course.price) : "رایگان"}</span>
             )}
           </div>
           <span className="grid size-11 place-items-center rounded-full bg-sage-100 text-sage-700 transition-all duration-500 ease-calm group-hover:bg-sage-700 group-hover:text-white">

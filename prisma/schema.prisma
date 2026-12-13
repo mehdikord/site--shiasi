@@ -1,0 +1,713 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  drshiasi — database schema (MySQL 8+/9)
+//
+//  Conventions (Laravel-style):
+//    • Table & column names are snake_case, tables are plural.
+//    • Every primary key is `id BIGINT UNSIGNED AUTO_INCREMENT`.
+//    • Every foreign key is `BIGINT UNSIGNED` and named `<singular>_id`.
+//    • Every table has `created_at` and `updated_at` (TIMESTAMP).
+//    • Money is stored in Toman as UNSIGNED INT.
+//    • All dates are stored in UTC (Gregorian) and converted to Jalali for display.
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider     = "mysql"
+  relationMode = "foreignKeys"
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Enums
+// ═════════════════════════════════════════════════════════════════════════════
+
+enum CourseLevel {
+  beginner
+  intermediate
+  advanced
+}
+
+enum CourseFormat {
+  video
+  live_online
+  in_person
+}
+
+enum CourseVideoStatus {
+  uploading
+  ready
+  failed
+}
+
+enum MediaKind {
+  image
+  video
+  audio
+  document
+}
+
+enum ArticleStatus {
+  draft
+  published
+}
+
+enum ServiceIconName {
+  brain
+  user
+  heart
+  home
+  video
+  graduation
+  users
+  baby
+}
+
+enum CredentialIcon {
+  badge
+  users
+  award
+  certificate
+  heart
+  graduation
+}
+
+enum ConsultationStatus {
+  pending
+  contacted
+  closed
+}
+
+enum BookingMode {
+  in_person
+  online
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  cancelled
+  completed
+}
+
+enum OrderStatus {
+  pending
+  paid
+  failed
+  refunded
+}
+
+enum EnrollmentSource {
+  purchase
+  manual
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Administrators & sessions
+// ═════════════════════════════════════════════════════════════════════════════
+
+model Admin {
+  id                  BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name                String    @db.VarChar(100)
+  phone               String    @unique(map: "admins_phone_unique") @db.VarChar(15)
+  password            String    @db.VarChar(255)
+  isActive            Boolean   @default(true) @map("is_active")
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts") @db.UnsignedInt
+  lockedUntil         DateTime? @map("locked_until") @db.Timestamp(0)
+  lastLoginAt         DateTime? @map("last_login_at") @db.Timestamp(0)
+  lastLoginIp         String?   @map("last_login_ip") @db.VarChar(45)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  sessions     AdminSession[]
+  media        Media[]
+  courseVideos CourseVideo[]
+
+  @@map("admins")
+}
+
+model AdminSession {
+  id             BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  adminId        BigInt   @map("admin_id") @db.UnsignedBigInt
+  tokenHash      String   @unique(map: "admin_sessions_token_hash_unique") @map("token_hash") @db.Char(64)
+  ipAddress      String?  @map("ip_address") @db.VarChar(45)
+  userAgent      String?  @map("user_agent") @db.VarChar(500)
+  lastActivityAt DateTime @default(now()) @map("last_activity_at") @db.Timestamp(0)
+  expiresAt      DateTime @map("expires_at") @db.Timestamp(0)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade, map: "admin_sessions_admin_id_foreign")
+
+  @@index([adminId], map: "admin_sessions_admin_id_index")
+  @@index([expiresAt], map: "admin_sessions_expires_at_index")
+  @@map("admin_sessions")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Site users (students) — profile & auth UI will be built in a later phase
+// ═════════════════════════════════════════════════════════════════════════════
+
+model User {
+  id              BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name            String?   @db.VarChar(100)
+  phone           String    @unique(map: "users_phone_unique") @db.VarChar(15)
+  password        String?   @db.VarChar(255)
+  isActive        Boolean   @default(true) @map("is_active")
+  phoneVerifiedAt DateTime? @map("phone_verified_at") @db.Timestamp(0)
+  lastLoginAt     DateTime? @map("last_login_at") @db.Timestamp(0)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  sessions       UserSession[]
+  orders         Order[]
+  enrollments    Enrollment[]
+  downloadTokens DownloadToken[]
+
+  @@map("users")
+}
+
+model UserSession {
+  id             BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  userId         BigInt   @map("user_id") @db.UnsignedBigInt
+  tokenHash      String   @unique(map: "user_sessions_token_hash_unique") @map("token_hash") @db.Char(64)
+  ipAddress      String?  @map("ip_address") @db.VarChar(45)
+  userAgent      String?  @map("user_agent") @db.VarChar(500)
+  lastActivityAt DateTime @default(now()) @map("last_activity_at") @db.Timestamp(0)
+  expiresAt      DateTime @map("expires_at") @db.Timestamp(0)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "user_sessions_user_id_foreign")
+
+  @@index([userId], map: "user_sessions_user_id_index")
+  @@index([expiresAt], map: "user_sessions_expires_at_index")
+  @@map("user_sessions")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Media library (public files) — served from  {APP_URL}/{path}
+// ═════════════════════════════════════════════════════════════════════════════
+
+model MediaFolder {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  parentId  BigInt?  @map("parent_id") @db.UnsignedBigInt
+  name      String   @db.VarChar(100)
+  slug      String   @db.VarChar(100)
+  /// Full URL path of the folder, e.g. "products/images"
+  path      String   @unique(map: "media_folders_path_unique") @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  parent   MediaFolder?  @relation("MediaFolderTree", fields: [parentId], references: [id], onDelete: Restrict, map: "media_folders_parent_id_foreign")
+  children MediaFolder[] @relation("MediaFolderTree")
+  files    Media[]
+
+  @@unique([parentId, slug], map: "media_folders_parent_id_slug_unique")
+  @@map("media_folders")
+}
+
+model Media {
+  id              BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  folderId        BigInt?   @map("folder_id") @db.UnsignedBigInt
+  /// URL path relative to the site root, e.g. "products/images/image.png"
+  path            String    @unique(map: "media_path_unique") @db.VarChar(700)
+  /// Object key inside the bucket (always under "public/")
+  storageKey      String    @unique(map: "media_storage_key_unique") @map("storage_key") @db.VarChar(750)
+  fileName        String    @map("file_name") @db.VarChar(255)
+  originalName    String    @map("original_name") @db.VarChar(255)
+  mimeType        String    @map("mime_type") @db.VarChar(100)
+  extension       String    @db.VarChar(10)
+  kind            MediaKind
+  size            BigInt    @db.UnsignedBigInt
+  width           Int?      @db.UnsignedInt
+  height          Int?      @db.UnsignedInt
+  durationSeconds Int?      @map("duration_seconds") @db.UnsignedInt
+  title           String?   @db.VarChar(255)
+  alt             String?   @db.VarChar(255)
+  uploadedBy      BigInt?   @map("uploaded_by") @db.UnsignedBigInt
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  folder   MediaFolder? @relation(fields: [folderId], references: [id], onDelete: Restrict, map: "media_folder_id_foreign")
+  uploader Admin?       @relation(fields: [uploadedBy], references: [id], onDelete: SetNull, map: "media_uploaded_by_foreign")
+
+  courseCovers        Course[]      @relation("CourseCover")
+  coursePreviews      Course[]      @relation("CoursePreview")
+  courseOgImages      Course[]      @relation("CourseOgImage")
+  articleCovers       Article[]     @relation("ArticleCover")
+  articleOgImages     Article[]     @relation("ArticleOgImage")
+  services            Service[]
+  testimonials        Testimonial[]
+
+  @@index([folderId], map: "media_folder_id_index")
+  @@index([kind], map: "media_kind_index")
+  @@index([uploadedBy], map: "media_uploaded_by_index")
+  @@map("media")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Courses
+// ═════════════════════════════════════════════════════════════════════════════
+
+model CourseCategory {
+  id             BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  name           String   @db.VarChar(150)
+  slug           String   @unique(map: "course_categories_slug_unique") @db.VarChar(191)
+  description    String?  @db.Text
+  sortOrder      Int      @default(0) @map("sort_order") @db.UnsignedInt
+  isActive       Boolean  @default(true) @map("is_active")
+  seoTitle       String?  @map("seo_title") @db.VarChar(255)
+  seoDescription String?  @map("seo_description") @db.VarChar(500)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  courses Course[]
+
+  @@map("course_categories")
+}
+
+model Course {
+  id               BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  categoryId       BigInt       @map("category_id") @db.UnsignedBigInt
+  title            String       @db.VarChar(255)
+  slug             String       @unique(map: "courses_slug_unique") @db.VarChar(191)
+  shortDescription String       @map("short_description") @db.VarChar(500)
+  /// Sanitized rich-text HTML
+  description      String       @db.LongText
+  coverId          BigInt?      @map("cover_id") @db.UnsignedBigInt
+  previewVideoId   BigInt?      @map("preview_video_id") @db.UnsignedBigInt
+  price            Int          @db.UnsignedInt
+  salePrice        Int?         @map("sale_price") @db.UnsignedInt
+  level            CourseLevel  @default(beginner)
+  format           CourseFormat @default(video)
+  /// JSON string[] — "در این دوره یاد می‌گیرید"
+  outcomes         Json?
+  /// JSON string[] — "مناسب چه کسانی است"
+  audience         Json?
+  isFeatured       Boolean      @default(false) @map("is_featured")
+  isActive         Boolean      @default(true) @map("is_active")
+  publishedAt      DateTime?    @map("published_at") @db.Timestamp(0)
+  // ── SEO ──
+  seoTitle         String?      @map("seo_title") @db.VarChar(255)
+  seoDescription   String?      @map("seo_description") @db.VarChar(500)
+  seoKeywords      String?      @map("seo_keywords") @db.VarChar(500)
+  canonicalUrl     String?      @map("canonical_url") @db.VarChar(500)
+  ogImageId        BigInt?      @map("og_image_id") @db.UnsignedBigInt
+  noindex          Boolean      @default(false)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  category     CourseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict, map: "courses_category_id_foreign")
+  cover        Media?         @relation("CourseCover", fields: [coverId], references: [id], onDelete: SetNull, map: "courses_cover_id_foreign")
+  previewVideo Media?         @relation("CoursePreview", fields: [previewVideoId], references: [id], onDelete: SetNull, map: "courses_preview_video_id_foreign")
+  ogImage      Media?         @relation("CourseOgImage", fields: [ogImageId], references: [id], onDelete: SetNull, map: "courses_og_image_id_foreign")
+
+  chapters    CourseChapter[]
+  videos      CourseVideo[]
+  orders      Order[]
+  enrollments Enrollment[]
+
+  @@index([categoryId], map: "courses_category_id_index")
+  @@index([isActive, publishedAt], map: "courses_is_active_published_at_index")
+  @@index([coverId], map: "courses_cover_id_index")
+  @@index([previewVideoId], map: "courses_preview_video_id_index")
+  @@index([ogImageId], map: "courses_og_image_id_index")
+  @@map("courses")
+}
+
+model CourseChapter {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  courseId    BigInt   @map("course_id") @db.UnsignedBigInt
+  title       String   @db.VarChar(255)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  course  Course         @relation(fields: [courseId], references: [id], onDelete: Cascade, map: "course_chapters_course_id_foreign")
+  lessons CourseLesson[]
+
+  @@index([courseId, sortOrder], map: "course_chapters_course_id_sort_order_index")
+  @@map("course_chapters")
+}
+
+model CourseLesson {
+  id              BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  chapterId       BigInt   @map("chapter_id") @db.UnsignedBigInt
+  videoId         BigInt?  @unique(map: "course_lessons_video_id_unique") @map("video_id") @db.UnsignedBigInt
+  title           String   @db.VarChar(255)
+  description     String?  @db.Text
+  durationSeconds Int      @default(0) @map("duration_seconds") @db.UnsignedInt
+  isFreePreview   Boolean  @default(false) @map("is_free_preview")
+  sortOrder       Int      @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  chapter        CourseChapter   @relation(fields: [chapterId], references: [id], onDelete: Cascade, map: "course_lessons_chapter_id_foreign")
+  video          CourseVideo?    @relation(fields: [videoId], references: [id], onDelete: SetNull, map: "course_lessons_video_id_foreign")
+  downloadTokens DownloadToken[]
+
+  @@index([chapterId, sortOrder], map: "course_lessons_chapter_id_sort_order_index")
+  @@map("course_lessons")
+}
+
+/// Paid course files. Stored privately in object storage under "private/";
+/// never exposed through the media library or a public URL.
+model CourseVideo {
+  id              BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  courseId        BigInt            @map("course_id") @db.UnsignedBigInt
+  storageKey      String            @unique(map: "course_videos_storage_key_unique") @map("storage_key") @db.VarChar(500)
+  originalName    String            @map("original_name") @db.VarChar(255)
+  mimeType        String            @map("mime_type") @db.VarChar(100)
+  size            BigInt            @db.UnsignedBigInt
+  durationSeconds Int?              @map("duration_seconds") @db.UnsignedInt
+  status          CourseVideoStatus @default(uploading)
+  /// S3 multipart upload id while uploading
+  uploadId        String?           @map("upload_id") @db.VarChar(1024)
+  partSize        Int               @default(0) @map("part_size") @db.UnsignedInt
+  /// name|size|lastModified of the source file, used to resume interrupted uploads
+  fingerprint     String?           @db.VarChar(255)
+  uploadedBy      BigInt?           @map("uploaded_by") @db.UnsignedBigInt
+  completedAt     DateTime?         @map("completed_at") @db.Timestamp(0)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  course   Course        @relation(fields: [courseId], references: [id], onDelete: Cascade, map: "course_videos_course_id_foreign")
+  uploader Admin?        @relation(fields: [uploadedBy], references: [id], onDelete: SetNull, map: "course_videos_uploaded_by_foreign")
+  lesson   CourseLesson?
+
+  @@index([courseId], map: "course_videos_course_id_index")
+  @@index([fingerprint], map: "course_videos_fingerprint_index")
+  @@index([uploadedBy], map: "course_videos_uploaded_by_index")
+  @@map("course_videos")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Orders, enrollments & secure download links
+// ═════════════════════════════════════════════════════════════════════════════
+
+model Order {
+  id        BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  userId    BigInt      @map("user_id") @db.UnsignedBigInt
+  courseId  BigInt      @map("course_id") @db.UnsignedBigInt
+  amount    Int         @db.UnsignedInt
+  discount  Int         @default(0) @db.UnsignedInt
+  status    OrderStatus @default(pending)
+  gateway   String?     @db.VarChar(50)
+  authority String?     @db.VarChar(255)
+  refId     String?     @map("ref_id") @db.VarChar(255)
+  paidAt    DateTime?   @map("paid_at") @db.Timestamp(0)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict, map: "orders_user_id_foreign")
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Restrict, map: "orders_course_id_foreign")
+  enrollments Enrollment[]
+
+  @@index([userId], map: "orders_user_id_index")
+  @@index([courseId], map: "orders_course_id_index")
+  @@index([status], map: "orders_status_index")
+  @@map("orders")
+}
+
+model Enrollment {
+  id        BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  userId    BigInt           @map("user_id") @db.UnsignedBigInt
+  courseId  BigInt           @map("course_id") @db.UnsignedBigInt
+  orderId   BigInt?          @map("order_id") @db.UnsignedBigInt
+  source    EnrollmentSource @default(purchase)
+  expiresAt DateTime?        @map("expires_at") @db.Timestamp(0)
+  revokedAt DateTime?        @map("revoked_at") @db.Timestamp(0)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, map: "enrollments_user_id_foreign")
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade, map: "enrollments_course_id_foreign")
+  order  Order? @relation(fields: [orderId], references: [id], onDelete: SetNull, map: "enrollments_order_id_foreign")
+
+  @@unique([userId, courseId], map: "enrollments_user_id_course_id_unique")
+  @@index([courseId], map: "enrollments_course_id_index")
+  @@index([orderId], map: "enrollments_order_id_index")
+  @@map("enrollments")
+}
+
+/// One-time-issued, per-user, time-limited link to a private lesson file.
+/// Only the HMAC of the token is stored.
+model DownloadToken {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  tokenHash  String    @unique(map: "download_tokens_token_hash_unique") @map("token_hash") @db.Char(64)
+  userId     BigInt    @map("user_id") @db.UnsignedBigInt
+  lessonId   BigInt    @map("lesson_id") @db.UnsignedBigInt
+  expiresAt  DateTime  @map("expires_at") @db.Timestamp(0)
+  ipAddress  String?   @map("ip_address") @db.VarChar(45)
+  userAgent  String?   @map("user_agent") @db.VarChar(500)
+  /// JSON string[] of client IPs that used this link
+  usedIps    Json?     @map("used_ips")
+  useCount   Int       @default(0) @map("use_count") @db.UnsignedInt
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamp(0)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamp(0)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade, map: "download_tokens_user_id_foreign")
+  lesson CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade, map: "download_tokens_lesson_id_foreign")
+
+  @@index([userId, lessonId], map: "download_tokens_user_id_lesson_id_index")
+  @@index([lessonId], map: "download_tokens_lesson_id_index")
+  @@index([expiresAt], map: "download_tokens_expires_at_index")
+  @@map("download_tokens")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Blog
+// ═════════════════════════════════════════════════════════════════════════════
+
+model ArticleCategory {
+  id             BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  name           String   @db.VarChar(150)
+  slug           String   @unique(map: "article_categories_slug_unique") @db.VarChar(191)
+  description    String?  @db.Text
+  sortOrder      Int      @default(0) @map("sort_order") @db.UnsignedInt
+  seoTitle       String?  @map("seo_title") @db.VarChar(255)
+  seoDescription String?  @map("seo_description") @db.VarChar(500)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  articles Article[]
+
+  @@map("article_categories")
+}
+
+model Tag {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  name      String   @db.VarChar(100)
+  slug      String   @unique(map: "tags_slug_unique") @db.VarChar(191)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  articles ArticleTag[]
+
+  @@map("tags")
+}
+
+model Article {
+  id             BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  categoryId     BigInt        @map("category_id") @db.UnsignedBigInt
+  title          String        @db.VarChar(255)
+  slug           String        @unique(map: "articles_slug_unique") @db.VarChar(191)
+  excerpt        String        @db.VarChar(600)
+  /// Sanitized rich-text HTML
+  content        String        @db.LongText
+  coverId        BigInt?       @map("cover_id") @db.UnsignedBigInt
+  authorName     String        @map("author_name") @db.VarChar(100)
+  readingMinutes Int           @default(1) @map("reading_minutes") @db.UnsignedSmallInt
+  status         ArticleStatus @default(draft)
+  isFeatured     Boolean       @default(false) @map("is_featured")
+  publishedAt    DateTime?     @map("published_at") @db.Timestamp(0)
+  // ── SEO ──
+  seoTitle       String?       @map("seo_title") @db.VarChar(255)
+  seoDescription String?       @map("seo_description") @db.VarChar(500)
+  seoKeywords    String?       @map("seo_keywords") @db.VarChar(500)
+  canonicalUrl   String?       @map("canonical_url") @db.VarChar(500)
+  ogImageId      BigInt?       @map("og_image_id") @db.UnsignedBigInt
+  noindex        Boolean       @default(false)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  category ArticleCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict, map: "articles_category_id_foreign")
+  cover    Media?          @relation("ArticleCover", fields: [coverId], references: [id], onDelete: SetNull, map: "articles_cover_id_foreign")
+  ogImage  Media?          @relation("ArticleOgImage", fields: [ogImageId], references: [id], onDelete: SetNull, map: "articles_og_image_id_foreign")
+  tags     ArticleTag[]
+
+  @@index([categoryId], map: "articles_category_id_index")
+  @@index([status, publishedAt], map: "articles_status_published_at_index")
+  @@index([coverId], map: "articles_cover_id_index")
+  @@index([ogImageId], map: "articles_og_image_id_index")
+  @@map("articles")
+}
+
+model ArticleTag {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  articleId BigInt   @map("article_id") @db.UnsignedBigInt
+  tagId     BigInt   @map("tag_id") @db.UnsignedBigInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade, map: "article_tag_article_id_foreign")
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade, map: "article_tag_tag_id_foreign")
+
+  @@unique([articleId, tagId], map: "article_tag_article_id_tag_id_unique")
+  @@index([tagId], map: "article_tag_tag_id_index")
+  @@map("article_tag")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Services, testimonials & résumé
+// ═════════════════════════════════════════════════════════════════════════════
+
+model Service {
+  id               BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  title            String          @db.VarChar(150)
+  slug             String          @unique(map: "services_slug_unique") @db.VarChar(191)
+  shortDescription String          @map("short_description") @db.VarChar(500)
+  description      String          @db.Text
+  imageId          BigInt?         @map("image_id") @db.UnsignedBigInt
+  icon             ServiceIconName @default(brain)
+  /// JSON string[]
+  features         Json?
+  duration         String?         @db.VarChar(50)
+  inPerson         Boolean         @default(true) @map("in_person")
+  online           Boolean         @default(true)
+  /// Where the primary CTA points ("booking" or "courses")
+  ctaTarget        String          @default("booking") @map("cta_target") @db.VarChar(20)
+  sortOrder        Int             @default(0) @map("sort_order") @db.UnsignedInt
+  isActive         Boolean         @default(true) @map("is_active")
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  image                Media?                @relation(fields: [imageId], references: [id], onDelete: SetNull, map: "services_image_id_foreign")
+  consultationRequests ConsultationRequest[]
+
+  @@index([imageId], map: "services_image_id_index")
+  @@map("services")
+}
+
+model Testimonial {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  name      String   @db.VarChar(100)
+  role      String?  @db.VarChar(150)
+  avatarId  BigInt?  @map("avatar_id") @db.UnsignedBigInt
+  content   String   @db.Text
+  rating    Int      @default(5) @db.UnsignedTinyInt
+  sortOrder Int      @default(0) @map("sort_order") @db.UnsignedInt
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  avatar Media? @relation(fields: [avatarId], references: [id], onDelete: SetNull, map: "testimonials_avatar_id_foreign")
+
+  @@index([avatarId], map: "testimonials_avatar_id_index")
+  @@map("testimonials")
+}
+
+model Education {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  year      String   @db.VarChar(50)
+  title     String   @db.VarChar(255)
+  place     String?  @db.VarChar(255)
+  sortOrder Int      @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("educations")
+}
+
+model Experience {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  period      String   @db.VarChar(50)
+  title       String   @db.VarChar(255)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("experiences")
+}
+
+model Credential {
+  id        BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  title     String         @db.VarChar(255)
+  detail    String?        @db.VarChar(255)
+  icon      CredentialIcon @default(badge)
+  sortOrder Int            @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("credentials")
+}
+
+model Honor {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  year      String   @db.VarChar(50)
+  title     String   @db.VarChar(255)
+  sortOrder Int      @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("honors")
+}
+
+model SiteStat {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  value     Int      @db.UnsignedInt
+  suffix    String?  @db.VarChar(10)
+  label     String   @db.VarChar(150)
+  sortOrder Int      @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("site_stats")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Inbound requests
+// ═════════════════════════════════════════════════════════════════════════════
+
+model ConsultationRequest {
+  id        BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  name      String             @db.VarChar(100)
+  phone     String             @db.VarChar(15)
+  serviceId BigInt?            @map("service_id") @db.UnsignedBigInt
+  status    ConsultationStatus @default(pending)
+  adminNote String?            @map("admin_note") @db.Text
+  ipAddress String?            @map("ip_address") @db.VarChar(45)
+  userAgent String?            @map("user_agent") @db.VarChar(500)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull, map: "consultation_requests_service_id_foreign")
+
+  @@index([status, createdAt], map: "consultation_requests_status_created_at_index")
+  @@index([serviceId], map: "consultation_requests_service_id_index")
+  @@index([phone], map: "consultation_requests_phone_index")
+  @@map("consultation_requests")
+}
+
+model Booking {
+  id          BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  name        String        @db.VarChar(100)
+  phone       String        @db.VarChar(15)
+  mode        BookingMode
+  bookingDate DateTime      @map("booking_date") @db.Date
+  /// "HH:mm"
+  bookingTime String        @map("booking_time") @db.Char(5)
+  status      BookingStatus @default(pending)
+  adminNote   String?       @map("admin_note") @db.Text
+  ipAddress   String?       @map("ip_address") @db.VarChar(45)
+  userAgent   String?       @map("user_agent") @db.VarChar(500)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@index([bookingDate, bookingTime], map: "bookings_booking_date_booking_time_index")
+  @@index([status], map: "bookings_status_index")
+  @@index([phone], map: "bookings_phone_index")
+  @@map("bookings")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Settings (key/value)
+// ═════════════════════════════════════════════════════════════════════════════
+
+model Setting {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  key       String   @unique(map: "settings_key_unique") @db.VarChar(100)
+  value     Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("settings")
+}

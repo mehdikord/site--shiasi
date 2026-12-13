@@ -165,32 +165,6 @@ html.lenis, html.lenis body {
   overscroll-behavior: contain;
 }
 
-/* Article body typography */
-.prose-fa {
-  font-size: 1.075rem;
-  line-height: 2.1;
-  color: var(--color-sage-900);
-}
-.prose-fa h2 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
-  line-height: 1.6;
-}
-.prose-fa p { margin-bottom: 1.25rem; }
-.prose-fa ul { margin-bottom: 1.25rem; padding-inline-start: 1.25rem; list-style: disc; }
-.prose-fa li { margin-bottom: 0.5rem; }
-.prose-fa li::marker { color: var(--color-sage-500); }
-.prose-fa blockquote {
-  margin: 2rem 0;
-  padding: 1.25rem 1.5rem;
-  border-inline-start: 4px solid var(--color-sage-400);
-  background: var(--color-sage-50);
-  border-radius: 0.75rem;
-  font-weight: 500;
-}
-
 @keyframes float-soft {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
@@ -205,3 +179,87 @@ html.lenis, html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .animate-float-soft, .animate-breathe { animation: none; }
 }
+
+/* ─── Admin panel ─────────────────────────────────────────────────── */
+.admin-root {
+  --radius: 0.625rem;
+  --background: oklch(0.982 0.006 85);
+}
+
+/* ─── Rich content (editor + public article/course bodies) ───────── */
+.rich-content {
+  font-size: 1rem;
+  line-height: 2.05;
+  color: var(--color-sage-900);
+  overflow-wrap: anywhere;
+}
+.rich-content > * + * { margin-top: 1rem; }
+.rich-content h2 { font-size: 1.45rem; font-weight: 800; line-height: 1.7; margin-top: 2.25rem; color: var(--color-sage-950); scroll-margin-top: 7rem; }
+.rich-content h3 { font-size: 1.2rem; font-weight: 800; line-height: 1.7; margin-top: 1.75rem; color: var(--color-sage-950); scroll-margin-top: 7rem; }
+.rich-content h4 { font-size: 1.05rem; font-weight: 700; margin-top: 1.5rem; color: var(--color-sage-950); scroll-margin-top: 7rem; }
+.rich-content ul { list-style: disc; padding-inline-start: 1.5rem; }
+.rich-content ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.rich-content li { margin-top: 0.35rem; }
+.rich-content li > p { margin: 0; }
+.rich-content li::marker { color: var(--color-sage-500); }
+.rich-content a { color: var(--color-sage-700); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in oklch, var(--color-sage-600) 45%, transparent); }
+.rich-content a:hover { text-decoration-color: currentColor; }
+.rich-content blockquote {
+  position: relative;
+  margin-block: 2rem;
+  padding: 1.5rem 1.6rem 1.4rem;
+  padding-inline-start: 3.6rem;
+  background: var(--color-sage-50);
+  border: 1px solid color-mix(in oklch, var(--color-sage-400) 35%, transparent);
+  border-radius: 1.25rem;
+  font-weight: 500;
+  color: var(--color-sage-950);
+}
+.rich-content blockquote::before {
+  content: "”";
+  position: absolute;
+  inset-inline-start: 1.1rem;
+  top: 0.55rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 3.25rem;
+  line-height: 1;
+  color: var(--color-sage-400);
+  pointer-events: none;
+}
+.rich-content blockquote > p { margin: 0; }
+.rich-content hr { border: 0; height: 1px; background: color-mix(in oklch, var(--color-sage-900) 12%, transparent); margin-block: 2rem; }
+.rich-content mark { background: color-mix(in oklch, var(--color-lavender-200) 80%, transparent); color: inherit; border-radius: 0.25rem; padding: 0 0.15rem; }
+.rich-content img, .rich-content video { display: block; max-width: 100%; height: auto; border-radius: 1rem; margin-inline: auto; margin-block: 1.5rem; }
+.rich-content video { width: 100%; background: #000; aspect-ratio: 16 / 9; }
+.rich-content table { width: 100%; border-collapse: separate; border-spacing: 0; margin-block: 1.5rem; font-size: 0.925rem; line-height: 1.8; border: 1px solid color-mix(in oklch, var(--color-sage-900) 10%, transparent); border-radius: 0.75rem; overflow: hidden; display: block; overflow-x: auto; }
+.rich-content th, .rich-content td { padding: 0.6rem 0.9rem; border-bottom: 1px solid color-mix(in oklch, var(--color-sage-900) 8%, transparent); border-inline-start: 1px solid color-mix(in oklch, var(--color-sage-900) 6%, transparent); text-align: start; vertical-align: top; min-width: 7rem; }
+.rich-content th { background: var(--color-sage-50); font-weight: 700; color: var(--color-sage-950); }
+.rich-content tr:last-child td { border-bottom: 0; }
+.rich-content th > p, .rich-content td > p { margin: 0; }
+
+/* Editor-only affordances */
+.ProseMirror { min-height: inherit; }
+.ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: right; color: color-mix(in oklch, var(--color-sage-900) 35%, transparent); pointer-events: none; height: 0; }
+.ProseMirror img.ProseMirror-selectednode, .ProseMirror video.ProseMirror-selectednode { outline: 3px solid var(--color-sage-500); outline-offset: 3px; }
+.ProseMirror .selectedCell { background: color-mix(in oklch, var(--color-sage-200) 50%, transparent); }
+.ProseMirror table { display: table; }
+
+/* Jalali date picker theme */
+.jalali-picker {
+  --rdp-accent-color: var(--color-sage-700);
+  --rdp-accent-background-color: var(--color-sage-100);
+  --rdp-day-height: 38px;
+  --rdp-day-width: 38px;
+  --rdp-day_button-height: 36px;
+  --rdp-day_button-width: 36px;
+  --rdp-day_button-border-radius: 0.65rem;
+  --rdp-nav_button-height: 2rem;
+  --rdp-nav_button-width: 2rem;
+  font-family: var(--font-vazir), sans-serif;
+  font-size: 0.875rem;
+}
+.jalali-picker .rdp-selected .rdp-day_button { background: var(--color-sage-800); color: white; border-color: var(--color-sage-800); }
+.jalali-picker .rdp-today:not(.rdp-selected) .rdp-day_button { color: var(--color-sage-700); font-weight: 800; }
+.jalali-picker .rdp-weekday { font-size: 0.7rem; color: color-mix(in oklch, var(--color-sage-900) 50%, transparent); font-weight: 500; }
+.jalali-picker .rdp-caption_label, .jalali-picker .rdp-dropdowns { font-size: 0.9rem; font-weight: 700; }
+.jalali-picker .rdp-chevron { fill: var(--color-sage-700); width: 14px; height: 14px; }

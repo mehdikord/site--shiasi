@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Armchair, Check, Clock, Globe2, MapPin, ShieldCheck, Video } from "lucide-react";
-import { BookingWidget } from "@/components/shared/booking-widget";
+import { Booking } from "@/components/shared/booking";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
 
@@ -89,7 +89,7 @@ export function SessionsSection() {
 
           <Reveal className="min-w-0 lg:col-span-5" delay={0.2}>
             <div id="home-booking" className="lg:sticky lg:top-28">
-              <BookingWidget />
+              <Booking />
             </div>
           </Reveal>
         </div>
