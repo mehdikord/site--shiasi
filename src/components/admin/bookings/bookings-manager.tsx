@@ -98,7 +98,7 @@ export function BookingsManager({
     <>
       <div className="flex flex-col gap-3 border-b border-sage-900/[0.06] px-5 py-4 xl:flex-row xl:items-center xl:justify-between">
         {toolbar}
-        <Button onClick={openCreate} className="h-10 shrink-0 rounded-xl bg-sage-800 hover:bg-sage-900">
+        <Button data-tour="booking-create" onClick={openCreate} className="h-10 shrink-0 rounded-xl bg-sage-800 hover:bg-sage-900">
           <CalendarPlus className="size-4" /> {createLabel}
         </Button>
       </div>
@@ -106,7 +106,7 @@ export function BookingsManager({
       {rows.length === 0 ? (
         empty
       ) : (
-        <DataTable className="min-w-[860px]">
+        <DataTable tour="bookings-table" className="min-w-[860px]">
           <thead>
             <tr>
               <Th>زمان جلسه</Th>
@@ -120,11 +120,11 @@ export function BookingsManager({
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {rows.map((r, i) => {
               const meta = bookingStatusMeta[r.status];
               return (
                 <Tr key={r.id} className={cn(r.isPast && r.status !== "pending" && "opacity-70")}>
-                  <Td>
+                  <Td tour={i === 0 ? "booking-row-time" : undefined}>
                     <div className="flex items-center gap-3">
                       <span
                         className={cn(
@@ -138,7 +138,7 @@ export function BookingsManager({
                       <span className="text-sm text-sage-900">{formatJalali(dayIso(r.day))}</span>
                     </div>
                   </Td>
-                  <Td>
+                  <Td tour={i === 0 ? "booking-row-client" : undefined}>
                     <button type="button" onClick={() => openEdit(r)} className="block text-start font-semibold text-sage-950 hover:text-sage-700">
                       {r.name}
                     </button>
@@ -148,17 +148,17 @@ export function BookingsManager({
                     </a>
                     {r.adminNote && <p className="mt-0.5 line-clamp-1 max-w-56 text-xs text-sage-900/45">یادداشت: {r.adminNote}</p>}
                   </Td>
-                  <Td>
+                  <Td tour={i === 0 ? "booking-row-mode" : undefined}>
                     <span className="inline-flex items-center gap-1.5 text-sm text-sage-900/75">
                       {r.mode === "online" ? <Video className="size-4 text-sky-600" /> : <MapPin className="size-4 text-sage-600" />}
                       {bookingModeLabel[r.mode]}
                     </span>
                   </Td>
-                  <Td>
+                  <Td tour={i === 0 ? "booking-row-status" : undefined}>
                     <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
                   </Td>
-                  <Td className="text-xs whitespace-nowrap text-sage-900/50">{formatJalaliDateTime(r.createdAt)}</Td>
-                  <Td>
+                  <Td tour={i === 0 ? "booking-row-created" : undefined} className="text-xs whitespace-nowrap text-sage-900/50">{formatJalaliDateTime(r.createdAt)}</Td>
+                  <Td tour={i === 0 ? "booking-row-actions" : undefined}>
                     <div className="flex items-center justify-end gap-1">
                       {r.status === "pending" && (
                         <Button
@@ -235,10 +235,10 @@ export function BookingsManager({
         {form && (
           <>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="نام مراجع" htmlFor="bk-name" required error={fe.name}>
+              <Field tour="booking-field-name" label="نام مراجع" htmlFor="bk-name" required error={fe.name}>
                 <Input id="bk-name" autoFocus value={form.name} maxLength={100} onChange={(e) => set("name", e.target.value)} className={inputCls} aria-invalid={!!fe.name || undefined} />
               </Field>
-              <Field label="شماره موبایل" htmlFor="bk-phone" required error={fe.phone}>
+              <Field tour="booking-field-phone" label="شماره موبایل" htmlFor="bk-phone" required error={fe.phone}>
                 <Input
                   id="bk-phone"
                   dir="ltr"
@@ -253,17 +253,17 @@ export function BookingsManager({
               </Field>
             </div>
             <div className="grid gap-5 sm:grid-cols-3">
-              <Field label="تاریخ" required error={fe.date}>
+              <Field tour="booking-field-date" label="تاریخ" required error={fe.date}>
                 <JalaliDatePicker value={form.date} onChange={(v) => set("date", v)} clearable={false} invalid={!!fe.date} />
               </Field>
-              <Field label="ساعت" htmlFor="bk-time" required error={fe.time}>
+              <Field tour="booking-field-time" label="ساعت" htmlFor="bk-time" required error={fe.time}>
                 <SelectField id="bk-time" value={form.time} onChange={(v) => set("time", v)} options={timeOptions} invalid={!!fe.time} />
               </Field>
-              <Field label="نوع جلسه" htmlFor="bk-mode" required error={fe.mode}>
+              <Field tour="booking-field-mode" label="نوع جلسه" htmlFor="bk-mode" required error={fe.mode}>
                 <SelectField id="bk-mode" value={form.mode} onChange={(v) => set("mode", v as Mode)} options={Object.entries(bookingModeLabel).map(([value, label]) => ({ value, label }))} />
               </Field>
             </div>
-            <Field label="وضعیت" htmlFor="bk-status">
+            <Field tour="booking-field-status" label="وضعیت" htmlFor="bk-status">
               <div className="grid grid-cols-2 gap-1 rounded-xl bg-sage-900/[0.04] p-1 sm:grid-cols-4" role="radiogroup" aria-label="وضعیت">
                 {(Object.keys(bookingStatusMeta) as Status[]).map((s) => (
                   <button
@@ -282,7 +282,7 @@ export function BookingsManager({
                 ))}
               </div>
             </Field>
-            <Field label="یادداشت داخلی" htmlFor="bk-note" error={fe.adminNote} hint="فقط برای مدیران قابل مشاهده است.">
+            <Field tour="booking-field-note" label="یادداشت داخلی" htmlFor="bk-note" error={fe.adminNote} hint="فقط برای مدیران قابل مشاهده است.">
               <Textarea id="bk-note" value={form.adminNote} maxLength={5000} onChange={(e) => set("adminNote", e.target.value)} className={textareaCls} />
             </Field>
           </>

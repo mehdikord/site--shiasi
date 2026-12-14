@@ -10,6 +10,7 @@ import { SearchInput } from "@/components/admin/data/search-input";
 import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader, Panel } from "@/components/admin/page-header";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { Button } from "@/components/ui/button";
 import type { Prisma } from "@prisma/client";
 import { mediaUrl } from "@/lib/media";
@@ -28,18 +29,22 @@ export default function CoursesPage({ searchParams }: PageProps<"/admins/courses
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="courses-header"
         title="دوره‌ها"
         description="دوره‌های آموزشی، قیمت‌ها، سرفصل‌ها و ویدیوهای محافظت‌شده را مدیریت کنید."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { label: "دوره‌ها" }]}
         actions={
-          <Button asChild className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
-            <Link href="/admins/courses/new">
-              <Plus className="size-4" /> دوره‌ی جدید
-            </Link>
-          </Button>
+          <>
+            <TourButton tour="courses" />
+            <Button asChild data-tour="courses-create" className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
+              <Link href="/admins/courses/new">
+                <Plus className="size-4" /> دوره‌ی جدید
+              </Link>
+            </Button>
+          </>
         }
       />
-      <Panel>
+      <Panel tour="courses-panel">
         <Suspense fallback={<TableSkeleton />}>
           <Content searchParams={searchParams} />
         </Suspense>
@@ -124,10 +129,11 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   return (
     <>
       <div className="flex flex-col gap-3 border-b border-sage-900/[0.06] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-        <FilterTabs basePath="/admins/courses" param="status" value={status} params={params} options={STATUSES.map((s, i) => ({ value: s, label: labels[s], count: counts[i] }))} />
+        <FilterTabs tour="courses-status-filter" basePath="/admins/courses" param="status" value={status} params={params} options={STATUSES.map((s, i) => ({ value: s, label: labels[s], count: counts[i] }))} />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           {categories.length > 1 && (
             <FilterTabs
+              tour="courses-category-filter"
               basePath="/admins/courses"
               param="category"
               value={categoryId ? categoryRaw : "all"}
@@ -135,7 +141,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
               options={[{ value: "all", label: "همه‌ی دسته‌ها" }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))]}
             />
           )}
-          <SearchInput placeholder="جست‌وجوی دوره..." />
+          <SearchInput tour="courses-search" placeholder="جست‌وجوی دوره..." />
         </div>
       </div>
       {rows.length === 0 ? (
@@ -158,7 +164,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
       ) : (
         <CoursesTable rows={rows} toggleAction={toggleCourseAction} deleteAction={deleteCourseAction} />
       )}
-      <Pagination page={page} pageCount={Math.ceil(total / PAGE_SIZE)} total={total} basePath="/admins/courses" params={params} />
+      <Pagination tour="courses-pagination" page={page} pageCount={Math.ceil(total / PAGE_SIZE)} total={total} basePath="/admins/courses" params={params} />
     </>
   );
 }

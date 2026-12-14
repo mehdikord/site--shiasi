@@ -25,6 +25,7 @@ export function JalaliDatePicker({
   disabled,
   clearable = true,
   fromDate,
+  tour,
 }: {
   value: string | null;
   onChange: (iso: string | null) => void;
@@ -34,6 +35,7 @@ export function JalaliDatePicker({
   disabled?: boolean;
   clearable?: boolean;
   fromDate?: Date;
+  tour?: string;
 }) {
   const [open, setOpen] = useState(false);
   const date = value ? new Date(value) : null;
@@ -57,6 +59,7 @@ export function JalaliDatePicker({
     >
       <PopoverTrigger asChild disabled={disabled}>
         <button
+          data-tour={tour}
           type="button"
           className={cn(
             "flex h-10 w-full items-center gap-2 rounded-xl border border-sage-900/10 bg-white px-3 text-start text-sm transition outline-none hover:border-sage-900/20 focus-visible:border-sage-500 focus-visible:ring-3 focus-visible:ring-sage-500/15 disabled:opacity-50",

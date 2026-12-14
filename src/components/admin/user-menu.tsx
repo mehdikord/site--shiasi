@@ -17,7 +17,7 @@ export function UserMenu({ name, phone }: { name: string; phone: string }) {
   return (
     <>
       <DropdownMenu dir="rtl">
-        <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-xl py-1.5 ps-1.5 pe-2.5 transition outline-none hover:bg-sage-900/[0.04] focus-visible:ring-3 focus-visible:ring-sage-500/20">
+        <DropdownMenuTrigger data-tour="user-menu" className="flex items-center gap-2.5 rounded-xl py-1.5 ps-1.5 pe-2.5 transition outline-none hover:bg-sage-900/[0.04] focus-visible:ring-3 focus-visible:ring-sage-500/20">
           <Avatar className="size-9 rounded-xl">
             <AvatarFallback className="rounded-xl bg-sage-800 text-sm font-bold text-sage-50">{initial}</AvatarFallback>
           </Avatar>

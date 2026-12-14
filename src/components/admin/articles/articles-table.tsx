@@ -46,7 +46,7 @@ export function ArticlesTable({
   const del = useAction(deleteAction);
 
   return (
-    <DataTable className="min-w-[880px]">
+    <DataTable tour="articles-table" className="min-w-[880px]">
       <thead>
         <tr>
           <Th>مقاله</Th>
@@ -60,9 +60,9 @@ export function ArticlesTable({
         </tr>
       </thead>
       <tbody>
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <Tr key={r.id}>
-            <Td>
+            <Td tour={i === 0 ? "articles-row-title" : undefined}>
               <div className="flex items-center gap-3">
                 <Link href={`/admins/articles/${r.id}`} className="relative block h-12 w-[72px] shrink-0 overflow-hidden rounded-lg bg-sage-100 ring-1 ring-sage-900/[0.06]">
                   {r.coverUrl ? (
@@ -83,7 +83,7 @@ export function ArticlesTable({
                 </div>
               </div>
             </Td>
-            <Td>
+            <Td tour={i === 0 ? "articles-row-tags" : undefined}>
               <div className="flex max-w-56 flex-wrap gap-1">
                 {r.tags.slice(0, 3).map((t) => (
                   <span key={t} className="rounded-md bg-lavender-100/70 px-1.5 py-0.5 text-[11px] text-lavender-700">
@@ -94,7 +94,7 @@ export function ArticlesTable({
                 {r.tags.length === 0 && <span className="text-xs text-sage-900/30">—</span>}
               </div>
             </Td>
-            <Td className="text-center">
+            <Td tour={i === 0 ? "articles-row-featured" : undefined} className="text-center">
               <button
                 type="button"
                 disabled={featured.pending}
@@ -106,7 +106,7 @@ export function ArticlesTable({
                 <Star className={cn("size-[18px]", r.isFeatured && "fill-current")} />
               </button>
             </Td>
-            <Td>
+            <Td tour={i === 0 ? "articles-row-status" : undefined}>
               <div className="flex items-center gap-2.5">
                 <Switch
                   checked={r.status === "published"}
@@ -122,8 +122,8 @@ export function ArticlesTable({
                 )}
               </div>
             </Td>
-            <Td className="text-xs whitespace-nowrap text-sage-900/55">{r.publishedAt ? formatJalali(r.publishedAt) : "—"}</Td>
-            <Td>
+            <Td tour={i === 0 ? "articles-row-published" : undefined} className="text-xs whitespace-nowrap text-sage-900/55">{r.publishedAt ? formatJalali(r.publishedAt) : "—"}</Td>
+            <Td tour={i === 0 ? "articles-row-actions" : undefined}>
               <RowActions editHref={`/admins/articles/${r.id}`} onDelete={async () => (await del.run(r.id)).ok} deleteDescription={`مقاله‌ی «${r.title}» برای همیشه حذف می‌شود.`}>
                 {r.status === "published" && !r.scheduled && (
                   <Tooltip>

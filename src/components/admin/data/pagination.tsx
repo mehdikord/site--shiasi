@@ -10,15 +10,21 @@ export function Pagination({
   total,
   basePath,
   params,
+  tour,
 }: {
   page: number;
   pageCount: number;
   total: number;
   basePath: string;
   params: Record<string, string | undefined>;
+  tour?: string;
 }) {
   if (pageCount <= 1) {
-    return total > 0 ? <p className="px-5 py-4 text-xs text-sage-900/50">{toFa(total)} مورد</p> : null;
+    return total > 0 ? (
+      <p data-tour={tour} className="px-5 py-4 text-xs text-sage-900/50">
+        {toFa(total)} مورد
+      </p>
+    ) : null;
   }
   const href = (p: number) => {
     const sp = new URLSearchParams();
@@ -36,7 +42,7 @@ export function Pagination({
 
   const btn = "grid h-8 min-w-8 place-items-center rounded-lg px-2 text-xs font-semibold transition";
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sage-900/[0.06] px-5 py-3.5">
+    <div data-tour={tour} className="flex flex-wrap items-center justify-between gap-3 border-t border-sage-900/[0.06] px-5 py-3.5">
       <p className="text-xs text-sage-900/50">
         {toFa(total)} مورد · صفحه‌ی {toFa(page)} از {toFa(pageCount)}
       </p>

@@ -5,6 +5,7 @@ import { pageOf, str, type SP } from "@/components/admin/data/query";
 import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { TestimonialsManager } from "@/components/admin/testimonials/testimonials-manager";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { db } from "@/lib/server/db";
 import { toMediaItem } from "@/lib/server/media-service";
@@ -18,11 +19,13 @@ export default function TestimonialsPage({ searchParams }: PageProps<"/admins/te
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="testimonials-header"
         title="نظرات مراجعان"
         description="تجربه‌ی مراجعان و دانشجویان که در صفحه‌ی اصلی نمایش داده می‌شود."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { label: "نظرات مراجعان" }]}
+        actions={<TourButton tour="testimonials" />}
       />
-      <Panel>
+      <Panel tour="testimonials-panel">
         <Suspense fallback={<TableSkeleton />}>
           <Content searchParams={searchParams} />
         </Suspense>

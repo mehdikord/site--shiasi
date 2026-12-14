@@ -5,6 +5,7 @@ import { pageOf, str, type SP } from "@/components/admin/data/query";
 import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { TaxonomyManager } from "@/components/admin/taxonomy/taxonomy-manager";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { db } from "@/lib/server/db";
 import { deleteTagAction, saveTagAction } from "./actions";
@@ -17,11 +18,13 @@ export default function TagsPage({ searchParams }: PageProps<"/admins/tags">) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="tags-header"
         title="برچسب‌ها"
         description="برچسب‌ها مقالات مرتبط را به هم وصل می‌کنند. هنگام نوشتن مقاله هم می‌توانید برچسب جدید بسازید."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { href: "/admins/articles", label: "مقالات" }, { label: "برچسب‌ها" }]}
+        actions={<TourButton tour="tags" />}
       />
-      <Panel>
+      <Panel tour="tags-panel">
         <Suspense fallback={<TableSkeleton />}>
           <Content searchParams={searchParams} />
         </Suspense>

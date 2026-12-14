@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ArticleForm } from "@/components/admin/articles/article-form";
 import { PageHeader } from "@/components/admin/page-header";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { saveArticleAction } from "../actions";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "مقاله‌ی جدید" };
 export default function NewArticlePage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="مقاله‌ی جدید" crumbs={[{ href: "/admins", label: "داشبورد" }, { href: "/admins/articles", label: "مقالات" }, { label: "مقاله‌ی جدید" }]} />
+      <PageHeader tour="articles-header" title="مقاله‌ی جدید" crumbs={[{ href: "/admins", label: "داشبورد" }, { href: "/admins/articles", label: "مقالات" }, { label: "مقاله‌ی جدید" }]} actions={<TourButton tour="articles" />} />
       <Suspense
         fallback={
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">

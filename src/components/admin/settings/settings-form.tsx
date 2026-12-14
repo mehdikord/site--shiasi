@@ -104,7 +104,7 @@ function GeneralFields(p: GroupProps<"general">) {
     <>
       <Group title="هویت سایت" description="نام و عنوانی که در سربرگ، پاورقی، عنوان مرورگر و نتایج جست‌وجو دیده می‌شود.">
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="نام سایت" htmlFor="g-name" required error={e.siteName}>
+          <Field label="نام سایت" htmlFor="g-name" required error={e.siteName} tour="settings-field-site-name">
             <Input id="g-name" value={v.siteName} maxLength={100} onChange={(x) => set("siteName", x.target.value)} className={inputCls} />
           </Field>
           <Field label="نام لاتین" htmlFor="g-latin" error={e.latinName}>
@@ -120,7 +120,7 @@ function GeneralFields(p: GroupProps<"general">) {
         <Field label="شعار" htmlFor="g-slogan" error={e.slogan}>
           <Input id="g-slogan" value={v.slogan} maxLength={200} onChange={(x) => set("slogan", x.target.value)} className={inputCls} />
         </Field>
-        <Field label="توضیح کوتاه سایت" htmlFor="g-desc" error={e.description} hint="توضیحات متای صفحه‌ی اصلی و پاورقی سایت.">
+        <Field label="توضیح کوتاه سایت" htmlFor="g-desc" error={e.description} hint="توضیحات متای صفحه‌ی اصلی و پاورقی سایت." tour="settings-field-description">
           <Textarea id="g-desc" value={v.description} maxLength={500} onChange={(x) => set("description", x.target.value)} className={textareaCls} />
         </Field>
       </Group>
@@ -156,7 +156,7 @@ function ContactFields(p: GroupProps<"contact">) {
     <>
       <Group title="راه‌های تماس" description="لینک تماس (tel:) به‌صورت خودکار از شماره ساخته می‌شود.">
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="تلفن ثابت" htmlFor="c-phone" error={e.phone ?? e.phoneHref} hint={v.phoneHref || undefined}>
+          <Field label="تلفن ثابت" htmlFor="c-phone" error={e.phone ?? e.phoneHref} hint={v.phoneHref || undefined} tour="settings-field-phone">
             <Input
               id="c-phone"
               value={v.phone}
@@ -177,14 +177,14 @@ function ContactFields(p: GroupProps<"contact">) {
           <Field label="لینک واتس‌اپ" htmlFor="c-wa" error={e.whatsappHref} hint="مثال: https://wa.me/98912xxxxxxx">
             <Input id="c-wa" dir="ltr" value={v.whatsappHref} maxLength={200} onChange={(x) => set("whatsappHref", x.target.value.trim())} className={ltr} placeholder="https://wa.me/..." />
           </Field>
-          <Field label="ایمیل" htmlFor="c-email" error={e.email}>
+          <Field label="ایمیل" htmlFor="c-email" error={e.email} tour="settings-field-email">
             <Input id="c-email" dir="ltr" type="email" value={v.email} maxLength={150} onChange={(x) => set("email", x.target.value.trim())} className={ltr} />
           </Field>
         </div>
       </Group>
       <hr className="border-sage-900/[0.06]" />
       <Group title="آدرس مطب">
-        <Field label="آدرس" htmlFor="c-addr" error={e.address}>
+        <Field label="آدرس" htmlFor="c-addr" error={e.address} tour="settings-field-address">
           <Textarea id="c-addr" value={v.address} maxLength={400} onChange={(x) => set("address", x.target.value)} className={cn(textareaCls, "min-h-20")} />
         </Field>
         <Field label="توضیح دسترسی" htmlFor="c-addr-note" error={e.addressNote}>
@@ -230,7 +230,7 @@ function SocialsFields(p: GroupProps<"socials">) {
   const setItem = (i: number, patch: Partial<Settings["socials"]["items"][number]>) => p.onChange({ items: v.items.map((it, j) => (j === i ? { ...it, ...patch } : it)) });
   return (
     <Group title="شبکه‌های اجتماعی" description="شبکه‌های فعال در پاورقی و صفحه‌ی تماس نمایش داده می‌شوند.">
-      <div className="flex flex-col gap-3">
+      <div data-tour="settings-social-items" className="flex flex-col gap-3">
         {v.items.map((it, i) => (
           <div key={it.key} className={cn("rounded-xl border p-4 transition", it.enabled ? "border-sage-900/[0.1] bg-white" : "border-sage-900/[0.06] bg-sage-50/50")}>
             <div className="mb-3 flex items-center justify-between gap-3">
@@ -275,14 +275,14 @@ function AboutFields(p: GroupProps<"about">) {
   const { value: v, errors: e } = p;
   return (
     <Group title="درباره‌ی من" description="محتوای صفحه‌ی «درباره» و بخش معرفی صفحه‌ی اصلی. سوابق تحصیلی و افتخارات در بخش «رزومه» مدیریت می‌شوند.">
-      <Field label="زندگی‌نامه" htmlFor="a-bio" error={e.bio} hint="هر پاراگراف را با یک خط خالی از پاراگراف بعدی جدا کنید." aside={<span className="text-[11px] text-sage-900/40 tabular-nums">{toFa(v.bio.length)} / {toFa(5000)}</span>}>
+      <Field label="زندگی‌نامه" htmlFor="a-bio" error={e.bio} hint="هر پاراگراف را با یک خط خالی از پاراگراف بعدی جدا کنید." tour="settings-field-bio" aside={<span className="text-[11px] text-sage-900/40 tabular-nums">{toFa(v.bio.length)} / {toFa(5000)}</span>}>
         <Textarea id="a-bio" value={v.bio} maxLength={5000} onChange={(x) => set("bio", x.target.value)} className={cn(textareaCls, "min-h-64")} />
       </Field>
       <div className="grid gap-5 md:grid-cols-[200px_1fr]">
         <Field label="شماره نظام روانشناسی" htmlFor="a-license" error={e.licenseNumber}>
           <Input id="a-license" value={v.licenseNumber} maxLength={40} onChange={(x) => set("licenseNumber", x.target.value)} className={inputCls} />
         </Field>
-        <Field label="رویکردهای درمانی" error={e.approaches} hint="هر رویکرد را بنویسید و Enter بزنید.">
+        <Field label="رویکردهای درمانی" error={e.approaches} hint="هر رویکرد را بنویسید و Enter بزنید." tour="settings-field-approaches">
           <ChipsInput value={v.approaches} onChange={(x) => set("approaches", x)} max={20} maxLength={60} />
         </Field>
       </div>
@@ -305,6 +305,7 @@ function SeoFields(p: GroupProps<"seo">) {
         label="قالب عنوان صفحات"
         htmlFor="s-tpl"
         error={e.titleTemplate}
+        tour="settings-field-title-template"
         hint={
           <>
             ‎<span dir="ltr">%s</span> با عنوان هر صفحه جایگزین می‌شود. نمونه: <span className="text-sage-800">{example}</span>
@@ -348,7 +349,7 @@ function DownloadsFields(p: GroupProps<"downloads">) {
       </div>
       <Group title="لینک‌های دانلود دوره‌ها">
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="مدت اعتبار لینک دانلود" htmlFor="d-ttl" required error={e.linkTtlHours} hint="بین ۱ تا ۱۶۸ ساعت (یک هفته). پیش‌فرض: ۴ ساعت.">
+          <Field label="مدت اعتبار لینک دانلود" htmlFor="d-ttl" required error={e.linkTtlHours} hint="بین ۱ تا ۱۶۸ ساعت (یک هفته). پیش‌فرض: ۴ ساعت." tour="settings-field-link-ttl">
             <div className="relative">
               <Clock className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-sage-500" />
               <Input
@@ -366,7 +367,7 @@ function DownloadsFields(p: GroupProps<"downloads">) {
               <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs text-sage-900/45">ساعت</span>
             </div>
           </Field>
-          <Field label="حداکثر تعداد IP برای هر لینک" htmlFor="d-ips" required error={e.maxIpsPerLink} hint="اگر لینک از IPهای بیشتری باز شود، مسدود می‌شود (جلوگیری از اشتراک‌گذاری لینک).">
+          <Field label="حداکثر تعداد IP برای هر لینک" htmlFor="d-ips" required error={e.maxIpsPerLink} hint="اگر لینک از IPهای بیشتری باز شود، مسدود می‌شود (جلوگیری از اشتراک‌گذاری لینک)." tour="settings-field-max-ips">
             <div className="relative">
               <Download className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-sage-500" />
               <Input
@@ -384,7 +385,7 @@ function DownloadsFields(p: GroupProps<"downloads">) {
             </div>
           </Field>
         </div>
-        <Field label="روش تحویل فایل" error={e.deliveryMode}>
+        <Field label="روش تحویل فایل" error={e.deliveryMode} tour="settings-field-delivery-mode">
           <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="روش تحویل فایل">
             {modes.map((m) => {
               const active = v.deliveryMode === m.value;
@@ -443,10 +444,10 @@ function BookingFields(p: GroupProps<"booking">) {
 
   return (
     <>
-      <SwitchField checked={v.enabled} onCheckedChange={(x) => set("enabled", x)} label="رزرو آنلاین نوبت فعال باشد" description="در صورت غیرفعال بودن، فرم رزرو در سایت نمایش داده نمی‌شود." />
+      <SwitchField checked={v.enabled} onCheckedChange={(x) => set("enabled", x)} label="رزرو آنلاین نوبت فعال باشد" description="در صورت غیرفعال بودن، فرم رزرو در سایت نمایش داده نمی‌شود." tour="settings-field-booking-enabled" />
       <div className={cn("flex flex-col gap-6 transition", !v.enabled && "pointer-events-none opacity-50")} aria-disabled={!v.enabled}>
         <Group title="ساعت‌های قابل رزرو" description="ساعت شروع هر جلسه. مراجعان فقط این ساعت‌ها را می‌توانند انتخاب کنند.">
-          <div className="flex flex-wrap items-center gap-2">
+          <div data-tour="settings-slots" className="flex flex-wrap items-center gap-2">
             {v.slots.map((s) => (
               <span key={s} className="flex items-center gap-1 rounded-lg bg-sage-50 py-1.5 ps-3 pe-1 text-sm font-semibold text-sage-900 ring-1 ring-sage-900/[0.06] tabular-nums">
                 {toFa(s)}
@@ -480,7 +481,7 @@ function BookingFields(p: GroupProps<"booking">) {
         </Group>
 
         <Group title="روزهای تعطیل" description="در این روزهای هفته امکان رزرو وجود ندارد.">
-          <div className="flex flex-wrap gap-2">
+          <div data-tour="settings-closed-weekdays" className="flex flex-wrap gap-2">
             {WEEKDAYS.map((d) => {
               const closed = v.closedWeekdays.includes(d.n);
               return (
@@ -505,7 +506,7 @@ function BookingFields(p: GroupProps<"booking">) {
         </Group>
 
         <Group title="بازه‌ی رزرو">
-          <Field label="تعداد روزهای قابل رزرو از امروز" htmlFor="b-days" error={e.daysAhead} hint="بین ۱ تا ۶۰ روز.">
+          <Field label="تعداد روزهای قابل رزرو از امروز" htmlFor="b-days" error={e.daysAhead} hint="بین ۱ تا ۶۰ روز." tour="settings-field-days-ahead">
             <Input id="b-days" type="number" inputMode="numeric" min={1} max={60} dir="ltr" value={v.daysAhead} onChange={(x) => set("daysAhead", Number(x.target.value))} className={cn(inputCls, "w-40 text-left tabular-nums")} />
           </Field>
         </Group>

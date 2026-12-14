@@ -13,6 +13,7 @@ import type { Prisma } from "@prisma/client";
 import { formatRelative } from "@/lib/jalali";
 import { consultationStatusMeta } from "@/lib/labels";
 import { toLatinDigits } from "@/lib/phone";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { db } from "@/lib/server/db";
 import { deleteConsultationAction, setConsultationStatusAction, updateConsultationAction } from "./actions";
@@ -26,11 +27,13 @@ export default function ConsultationsPage({ searchParams }: PageProps<"/admins/c
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="consultations-header"
         title="درخواست‌های مشاوره"
         description="درخواست‌های تماس ثبت‌شده از فرم‌های سایت. پس از تماس با مراجع، وضعیت را به‌روز کنید تا هیچ درخواستی بی‌پاسخ نماند."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { label: "درخواست‌های مشاوره" }]}
+        actions={<TourButton tour="consultations" />}
       />
-      <Panel>
+      <Panel tour="consultations-panel">
         <Suspense fallback={<TableSkeleton />}>
           <Content searchParams={searchParams} />
         </Suspense>
@@ -84,13 +87,14 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
     <>
       <div className="flex flex-col gap-3 border-b border-sage-900/[0.06] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
         <FilterTabs
+          tour="consultations-status-filter"
           basePath="/admins/consultations"
           param="status"
           value={status}
           params={params}
           options={STATUSES.map((s) => ({ value: s, label: s === "all" ? "همه" : consultationStatusMeta[s].label, count: s === "all" ? allCount : countOf(s) }))}
         />
-        <SearchInput placeholder="جست‌وجوی نام یا شماره..." />
+        <SearchInput tour="consultations-search" placeholder="جست‌وجوی نام یا شماره..." />
       </div>
       {rows.length === 0 ? (
         q || status !== "all" ? (

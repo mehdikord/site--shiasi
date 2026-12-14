@@ -246,10 +246,10 @@ export function MediaBrowser(props: MediaBrowserProps) {
       )}
 
       {/* Folder tree */}
-      <aside className="hidden flex-col gap-3 lg:flex">
+      <aside data-tour={!picking ? "media-folders" : undefined} className="hidden flex-col gap-3 lg:flex">
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-semibold text-sage-900/50">پوشه‌ها</span>
-          <Button size="icon-sm" variant="ghost" className="rounded-lg" onClick={() => setFolderDialog({ mode: "create" })} aria-label="پوشه‌ی جدید">
+          <Button data-tour={!picking ? "media-create-folder" : undefined} size="icon-sm" variant="ghost" className="rounded-lg" onClick={() => setFolderDialog({ mode: "create" })} aria-label="پوشه‌ی جدید">
             <FolderPlus className="size-4" />
           </Button>
         </div>
@@ -268,7 +268,7 @@ export function MediaBrowser(props: MediaBrowserProps) {
         {/* Toolbar */}
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <nav aria-label="مسیر پوشه" className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-sm">
+            <nav data-tour={!picking ? "media-breadcrumb" : undefined} aria-label="مسیر پوشه" className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-sm">
               <button
                 onClick={() => setFolderId(null)}
                 className={cn("flex items-center gap-1.5 rounded-lg px-2 py-1 transition hover:bg-sage-900/[0.04]", !folderId ? "font-bold text-sage-950" : "text-sage-900/60")}
@@ -316,11 +316,11 @@ export function MediaBrowser(props: MediaBrowserProps) {
                 </DropdownMenu>
               )}
             </nav>
-            <Button variant="outline" className="h-10 rounded-xl lg:hidden" onClick={() => setFolderDialog({ mode: "create" })}>
+            <Button data-tour={!picking ? "media-create-folder" : undefined} variant="outline" className="h-10 rounded-xl lg:hidden" onClick={() => setFolderDialog({ mode: "create" })}>
               <FolderPlus className="size-4" />
               پوشه
             </Button>
-            <Button className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900" onClick={() => fileInput.current?.click()}>
+            <Button data-tour={!picking ? "media-upload" : undefined} className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900" onClick={() => fileInput.current?.click()}>
               <CloudUpload className="size-4" />
               آپلود فایل
             </Button>
@@ -341,13 +341,14 @@ export function MediaBrowser(props: MediaBrowserProps) {
             <div className="relative min-w-52 flex-1">
               <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-sage-500" />
               <input
+                data-tour={!picking ? "media-search" : undefined}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="جست‌وجو در همه‌ی فایل‌ها..."
                 className="h-10 w-full rounded-xl border border-sage-900/10 bg-white ps-9 pe-3 text-sm outline-none focus:border-sage-500 focus:ring-3 focus:ring-sage-500/15"
               />
             </div>
-            <div className="lg:hidden">
+            <div data-tour={!picking ? "media-folder-select" : undefined} className="lg:hidden">
               <Select value={folderId ? String(folderId) : "root"} onValueChange={(v) => setFolderId(v === "root" ? null : Number(v))}>
                 <SelectTrigger className="h-10 w-44 rounded-xl">
                   <SelectValue />
@@ -363,7 +364,7 @@ export function MediaBrowser(props: MediaBrowserProps) {
               </Select>
             </div>
             {fixedKind === "all" && (
-              <div className="flex gap-1 rounded-xl bg-sage-900/[0.04] p-1">
+              <div data-tour={!picking ? "media-kind-filter" : undefined} className="flex gap-1 rounded-xl bg-sage-900/[0.04] p-1">
                 {(["all", "image", "video", "audio", "document"] as KindFilter[])
                   .filter((k) => k === "all" || !accept || accept.includes(k as MediaKindName))
                   .map((k) => (
@@ -426,7 +427,7 @@ export function MediaBrowser(props: MediaBrowserProps) {
 
         {/* Bulk bar */}
         {!picking && selected.size > 0 && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-sage-900 px-4 py-2.5 text-sm text-white">
+          <div data-tour="media-selection" className="flex flex-wrap items-center gap-2 rounded-xl bg-sage-900 px-4 py-2.5 text-sm text-white">
             <span className="font-semibold">{toFa(selected.size)} فایل انتخاب شده</span>
             <div className="flex-1" />
             <Select onValueChange={(v) => bulkMove(v === "root" ? null : Number(v))}>
@@ -465,7 +466,7 @@ export function MediaBrowser(props: MediaBrowserProps) {
           {loading && <Loader2 className="size-4 animate-spin" />}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        <div data-tour={!picking ? "media-files" : undefined} className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {subfolders.map((f) => (
             <button
               key={`f${f.id}`}
@@ -481,12 +482,13 @@ export function MediaBrowser(props: MediaBrowserProps) {
             </button>
           ))}
 
-          {items.map((item) => {
+          {items.map((item, itemIndex) => {
             const isSel = picking ? active?.id === item.id : selected.has(item.id);
             const allowed = isAllowed(item);
             return (
               <div
                 key={item.id}
+                data-tour={!picking && itemIndex === 0 ? "media-file-first" : undefined}
                 className={cn(
                   "group relative flex flex-col overflow-hidden rounded-2xl bg-white ring-1 transition",
                   isSel ? "ring-2 ring-sage-600" : "ring-sage-900/[0.07] hover:ring-sage-500/40",
@@ -650,7 +652,7 @@ function FolderDialog({
       pending={pending}
       onSubmit={submit}
     >
-      <Field label="نام نمایشی" required error={errors.name}>
+      <Field label="نام نمایشی" required error={errors.name} tour={!state || state.mode === "create" ? "media-folder-name" : undefined}>
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً: تصاویر محصولات" className={inputCls} autoFocus />
       </Field>
       <Field label="نام لاتین (در آدرس)" error={errors.slug} hint="فقط حروف انگلیسی، عدد و خط تیره. مثال: products">

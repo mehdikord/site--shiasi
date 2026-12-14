@@ -5,6 +5,7 @@ import { CalendarCog, Download, Globe2, Phone, Search, Share2, UserRound, type L
 import { oneOf, type SP } from "@/components/admin/data/query";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { SettingsForm } from "@/components/admin/settings/settings-form";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { readSettingsUncached } from "@/lib/server/settings";
@@ -29,9 +30,11 @@ export default function SettingsPage({ searchParams }: PageProps<"/admins/settin
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="settings-header"
         title="تنظیمات سایت"
         description="اطلاعات عمومی، راه‌های ارتباطی و تنظیمات امنیتی دانلود و رزرو نوبت."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { label: "تنظیمات" }]}
+        actions={<TourButton tour="settings" />}
       />
       <Suspense
         fallback={
@@ -55,12 +58,13 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <nav aria-label="بخش‌های تنظیمات" className="flex gap-1 overflow-x-auto rounded-2xl bg-white p-2 ring-1 ring-sage-900/[0.07] [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col">
+      <nav data-tour="settings-tabs" aria-label="بخش‌های تنظیمات" className="flex gap-1 overflow-x-auto rounded-2xl bg-white p-2 ring-1 ring-sage-900/[0.07] [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col">
         {TABS.map((t) => {
           const active = t.key === tab;
           return (
             <Link
               key={t.key}
+              data-tour={`settings-tab-${t.key}`}
               href={t.key === "general" ? "/admins/settings" : `/admins/settings?tab=${t.key}`}
               scroll={false}
               aria-current={active ? "page" : undefined}
@@ -78,7 +82,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
           );
         })}
       </nav>
-      <Panel>
+      <Panel tour="settings-panel">
         <div className="border-b border-sage-900/[0.06] px-5 py-4 md:px-6">
           <h2 className="text-base font-bold text-sage-950">{current.label}</h2>
           <p className="mt-0.5 text-xs text-sage-900/55">{current.description}</p>

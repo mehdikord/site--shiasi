@@ -9,12 +9,14 @@ export function FilterTabs({
   value,
   options,
   params,
+  tour,
 }: {
   basePath: string;
   param: string;
   value: string;
   options: { value: string; label: string; count?: number }[];
   params: Record<string, string | undefined>;
+  tour?: string;
 }) {
   const href = (v: string) => {
     const sp = new URLSearchParams();
@@ -23,7 +25,7 @@ export function FilterTabs({
     return `${basePath}${sp.size ? `?${sp}` : ""}`;
   };
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-xl bg-sage-900/[0.04] p-1 [scrollbar-width:none]">
+    <div data-tour={tour} className="flex gap-1 overflow-x-auto rounded-xl bg-sage-900/[0.04] p-1 [scrollbar-width:none]">
       {options.map((o) => {
         const active = (value || "all") === o.value;
         return (

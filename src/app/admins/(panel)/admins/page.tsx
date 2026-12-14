@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AdminsManager } from "@/components/admin/admins/admins-manager";
 import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { PageHeader, Panel } from "@/components/admin/page-header";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { db } from "@/lib/server/db";
 import { deleteAdminAction, revokeSessionsAction, saveAdminAction, unlockAdminAction } from "./actions";
@@ -13,11 +14,13 @@ export default function AdminsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="admins-header"
         title="مدیران"
         description="افرادی که به پنل مدیریت دسترسی دارند. پس از ۵ تلاش ناموفق، ورود به حساب به مدت ۱۵ دقیقه قفل می‌شود."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { label: "مدیران" }]}
+        actions={<TourButton tour="admins" />}
       />
-      <Panel>
+      <Panel tour="admins-panel">
         <Suspense fallback={<TableSkeleton rows={3} />}>
           <Content />
         </Suspense>

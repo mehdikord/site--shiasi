@@ -6,6 +6,7 @@ import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { RESUME_CONFIG, RESUME_KINDS, type ResumeKind, type ResumeRow } from "@/components/admin/resume/config";
 import { ResumeManager } from "@/components/admin/resume/resume-manager";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { db } from "@/lib/server/db";
@@ -51,9 +52,11 @@ export default function ResumePage({ searchParams }: PageProps<"/admins/resume">
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="resume-header"
         title="رزومه و افتخارات"
         description="تحصیلات، سوابق، مجوزها، افتخارات و آمارهایی که در صفحه‌ی «درباره‌ی من» و صفحه‌ی اصلی نمایش داده می‌شوند."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { label: "رزومه و افتخارات" }]}
+        actions={<TourButton tour="resume" />}
       />
       <Suspense
         fallback={
@@ -78,7 +81,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
 
   return (
     <>
-      <nav className="flex w-full gap-1 overflow-x-auto rounded-xl bg-sage-900/[0.04] p-1 [scrollbar-width:none] sm:w-fit" aria-label="بخش‌های رزومه">
+      <nav data-tour="resume-tabs" className="flex w-full gap-1 overflow-x-auto rounded-xl bg-sage-900/[0.04] p-1 [scrollbar-width:none] sm:w-fit" aria-label="بخش‌های رزومه">
         {RESUME_KINDS.map((k) => (
           <Link
             key={k}
@@ -95,7 +98,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
           </Link>
         ))}
       </nav>
-      <Panel>
+      <Panel tour="resume-panel">
         <ResumeManager key={kind} kind={kind} rows={rows} saveAction={saveResumeItemAction} deleteAction={deleteResumeItemAction} />
       </Panel>
     </>

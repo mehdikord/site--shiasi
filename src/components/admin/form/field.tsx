@@ -11,6 +11,7 @@ export function Field({
   children,
   className,
   aside,
+  tour,
 }: {
   label?: ReactNode;
   htmlFor?: string;
@@ -20,9 +21,10 @@ export function Field({
   children: ReactNode;
   className?: string;
   aside?: ReactNode;
+  tour?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div data-tour={tour} className={cn("flex flex-col gap-2", className)}>
       {(label || aside) && (
         <div className="flex items-center justify-between gap-2">
           {label && (

@@ -14,6 +14,7 @@ import type { Prisma } from "@prisma/client";
 import { tehranDateKey } from "@/lib/jalali";
 import { bookingStatusMeta } from "@/lib/labels";
 import { toLatinDigits } from "@/lib/phone";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { db } from "@/lib/server/db";
 import { readSettingsUncached } from "@/lib/server/settings";
@@ -47,11 +48,13 @@ export default function BookingsPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="bookings-header"
         title="نوبت‌ها"
         description="نوبت‌های جلسات حضوری و آنلاین. نوبت‌های جدید را تأیید کنید و پس از برگزاری، وضعیت را به‌روز نگه دارید."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { label: "نوبت‌ها" }]}
+        actions={<TourButton tour="bookings" />}
       />
-      <Panel>
+      <Panel tour="bookings-panel">
         <Suspense fallback={<TableSkeleton />}>
           <Content searchParams={searchParams} />
         </Suspense>
@@ -158,6 +161,7 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
             <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
               {!date && (
                 <FilterTabs
+                  tour="bookings-when-filter"
                   basePath="/admins/bookings"
                   param="when"
                   value={when === "upcoming" ? "all" : when}
@@ -168,11 +172,14 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
                   }))}
                 />
               )}
-              <BookingDateFilter value={date} />
-              <SearchInput placeholder="نام یا شماره..." className="sm:w-56" />
+              <div data-tour="bookings-date-filter">
+                <BookingDateFilter value={date} />
+              </div>
+              <SearchInput tour="bookings-search" placeholder="نام یا شماره..." className="sm:w-56" />
             </div>
             <div className="w-fit max-w-full">
               <FilterTabs
+                tour="bookings-status-filter"
                 basePath="/admins/bookings"
                 param="status"
                 value={status}

@@ -13,8 +13,10 @@ export function SidebarNav({ badges, onNavigate }: { badges?: Partial<Record<Nav
 
   return (
     <nav aria-label="منوی پنل مدیریت" className="flex flex-col gap-6">
-      {adminNav.map((group, gi) => (
-        <div key={gi} className="flex flex-col gap-1">
+      {adminNav.map((group, gi) => {
+        const tourGroupId = group.tourId;
+        return (
+        <div key={gi} data-tour={tourGroupId} className="flex flex-col gap-1">
           {group.label && <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-sage-200/45">{group.label}</p>}
           {group.items.map((item) => {
             const active = isActive(item.href, item.exact);
@@ -22,6 +24,7 @@ export function SidebarNav({ badges, onNavigate }: { badges?: Partial<Record<Nav
             return (
               <Link
                 key={item.href}
+                data-tour={item.tourId}
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
@@ -42,14 +45,15 @@ export function SidebarNav({ badges, onNavigate }: { badges?: Partial<Record<Nav
             );
           })}
         </div>
-      ))}
+        );
+      })}
     </nav>
   );
 }
 
 export function SidebarBrand() {
   return (
-    <Link href="/admins" className="flex items-center gap-3 px-3">
+    <Link href="/admins" data-tour="sidebar-brand" className="flex items-center gap-3 px-3">
       <span className="grid size-10 place-items-center rounded-2xl bg-gradient-to-br from-sage-300 to-sage-500 font-display text-lg font-semibold text-sage-950 italic shadow-[0_8px_24px_-8px_rgba(160,210,190,0.6)]">
         S
       </span>
@@ -65,6 +69,7 @@ export function SidebarFooter() {
   return (
     <a
       href="/"
+      data-tour="sidebar-footer"
       target="_blank"
       rel="noopener"
       className="flex items-center justify-between rounded-xl border border-white/10 px-3 py-2.5 text-xs text-sage-100/70 transition hover:border-white/20 hover:text-white"

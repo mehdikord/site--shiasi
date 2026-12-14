@@ -8,6 +8,7 @@ import { SearchInput } from "@/components/admin/data/search-input";
 import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader, Panel } from "@/components/admin/page-header";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { ServicesTable } from "@/components/admin/services/services-table";
 import { Button } from "@/components/ui/button";
 import type { Prisma } from "@prisma/client";
@@ -25,18 +26,22 @@ export default function ServicesPage({ searchParams }: PageProps<"/admins/servic
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="services-header"
         title="خدمات"
         description="خدمات مشاوره و درمانی که در صفحه‌ی اصلی و صفحه‌ی خدمات نمایش داده می‌شوند."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { label: "خدمات" }]}
         actions={
-          <Button asChild className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
-            <Link href="/admins/services/new">
-              <Plus className="size-4" /> خدمت جدید
-            </Link>
-          </Button>
+          <>
+            <TourButton tour="services" />
+            <Button asChild data-tour="services-create" className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
+              <Link href="/admins/services/new">
+                <Plus className="size-4" /> خدمت جدید
+              </Link>
+            </Button>
+          </>
         }
       />
-      <Panel>
+      <Panel tour="services-panel">
         <Suspense fallback={<TableSkeleton />}>
           <Content searchParams={searchParams} />
         </Suspense>
@@ -82,8 +87,8 @@ async function Content({ searchParams }: { searchParams: Promise<SP> }) {
   return (
     <>
       <div className="flex flex-col gap-3 border-b border-sage-900/[0.06] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <FilterTabs basePath="/admins/services" param="status" value={status} params={params} options={STATUSES.map((s, i) => ({ value: s, label: labels[s], count: counts[i] }))} />
-        <SearchInput placeholder="جست‌وجوی خدمت..." />
+        <FilterTabs tour="services-status-filter" basePath="/admins/services" param="status" value={status} params={params} options={STATUSES.map((s, i) => ({ value: s, label: labels[s], count: counts[i] }))} />
+        <SearchInput tour="services-search" placeholder="جست‌وجوی خدمت..." />
       </div>
       {rows.length === 0 ? (
         q || status !== "all" ? (

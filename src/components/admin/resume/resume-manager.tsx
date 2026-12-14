@@ -75,7 +75,7 @@ export function ResumeManager({
     <>
       <div className="flex flex-col gap-3 border-b border-sage-900/[0.06] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-xl text-xs leading-6 text-sage-900/55">{config.description}</p>
-        <Button onClick={openCreate} className="h-10 shrink-0 rounded-xl bg-sage-800 hover:bg-sage-900">
+        <Button data-tour="resume-create" onClick={openCreate} className="h-10 shrink-0 rounded-xl bg-sage-800 hover:bg-sage-900">
           <Plus className="size-4" /> افزودن {config.singular}
         </Button>
       </div>
@@ -86,13 +86,13 @@ export function ResumeManager({
           title={config.emptyTitle}
           description={config.emptyDescription}
           action={
-            <Button onClick={openCreate} className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
+            <Button data-tour="resume-create" onClick={openCreate} className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
               <Plus className="size-4" /> افزودن {config.singular}
             </Button>
           }
         />
       ) : (
-        <DataTable>
+        <DataTable tour="resume-table">
           <thead>
             <tr>
               {config.columns.map((c) => (
@@ -105,10 +105,10 @@ export function ResumeManager({
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {rows.map((r, ri) => (
               <Tr key={r.id}>
                 {config.columns.map((c, i) => (
-                  <Td key={c.key} className={cn(i > 0 && "text-[13px] text-sage-900/65")}>
+                  <Td key={c.key} tour={i === 0 && ri === 0 ? "resume-row-primary" : undefined} className={cn(i > 0 && "text-[13px] text-sage-900/65")}>
                     {i === 0 ? (
                       <button type="button" onClick={() => openEdit(r)} className="text-start font-semibold text-sage-950 hover:text-sage-700">
                         {String(r.values[c.key] ?? "")}
@@ -123,8 +123,8 @@ export function ResumeManager({
                     )}
                   </Td>
                 ))}
-                <Td className="text-center text-sage-900/60 tabular-nums">{toFa(Number(r.values.sortOrder ?? 0))}</Td>
-                <Td>
+                <Td tour={ri === 0 ? "resume-row-sort" : undefined} className="text-center text-sage-900/60 tabular-nums">{toFa(Number(r.values.sortOrder ?? 0))}</Td>
+                <Td tour={ri === 0 ? "resume-row-actions" : undefined}>
                   <RowActions
                     onEdit={() => openEdit(r)}
                     onDelete={async () => (await del.run(kind, r.id)).ok}
@@ -152,13 +152,13 @@ export function ResumeManager({
           save.run(kind, { ...(editingId ? { id: editingId } : {}), values: payload });
         }}
       >
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div data-tour="resume-fields" className="grid gap-5 sm:grid-cols-2">
           {config.fields.map((f, i) => {
             const id = `rs-${f.key}`;
             const value = values[f.key] ?? "";
             const set = (v: string | number) => setValues((s) => ({ ...s, [f.key]: v }));
             return (
-              <Field key={f.key} label={f.label} htmlFor={id} required={f.required} error={fe[f.key]} hint={f.hint} className={f.half ? undefined : "sm:col-span-2"}>
+              <Field key={f.key} label={f.label} htmlFor={id} required={f.required} error={fe[f.key]} hint={f.hint} tour={i === 0 ? "resume-field-first" : f.key === "sortOrder" ? "resume-field-sort" : undefined} className={f.half ? undefined : "sm:col-span-2"}>
                 {f.type === "textarea" ? (
                   <Textarea id={id} value={String(value)} maxLength={f.maxLength} onChange={(e) => set(e.target.value)} className={textareaCls} aria-invalid={!!fe[f.key] || undefined} />
                 ) : f.type === "select" ? (

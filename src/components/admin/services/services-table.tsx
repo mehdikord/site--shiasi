@@ -27,7 +27,7 @@ export function ServicesTable({
   const del = useAction(deleteAction);
 
   return (
-    <DataTable className="min-w-[820px]">
+    <DataTable tour="services-table" className="min-w-[820px]">
       <thead>
         <tr>
           <Th>خدمت</Th>
@@ -42,9 +42,9 @@ export function ServicesTable({
         </tr>
       </thead>
       <tbody>
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <Tr key={r.id}>
-            <Td>
+            <Td tour={i === 0 ? "services-row-title" : undefined}>
               <div className="flex items-center gap-3">
                 <Link href={`/admins/services/${r.id}`} className="relative block size-12 shrink-0 overflow-hidden rounded-xl bg-sage-100 ring-1 ring-sage-900/[0.06]">
                   {r.imageUrl ? (
@@ -65,8 +65,8 @@ export function ServicesTable({
                 </div>
               </div>
             </Td>
-            <Td className="text-xs whitespace-nowrap text-sage-900/70">{serviceIconLabel[r.icon]}</Td>
-            <Td>
+            <Td tour={i === 0 ? "services-row-icon" : undefined} className="text-xs whitespace-nowrap text-sage-900/70">{serviceIconLabel[r.icon]}</Td>
+            <Td tour={i === 0 ? "services-row-mode" : undefined}>
               <div className="flex flex-wrap gap-1.5">
                 {r.inPerson && (
                   <StatusBadge tone="blue" dot={false}>
@@ -81,8 +81,8 @@ export function ServicesTable({
                 {!r.inPerson && !r.online && <span className="text-xs text-sage-900/40">—</span>}
               </div>
             </Td>
-            <Td className="text-center text-sage-900/60 tabular-nums">{toFa(r.sortOrder)}</Td>
-            <Td>
+            <Td tour={i === 0 ? "services-row-sort" : undefined} className="text-center text-sage-900/60 tabular-nums">{toFa(r.sortOrder)}</Td>
+            <Td tour={i === 0 ? "services-row-status" : undefined}>
               <div className="flex items-center gap-2.5">
                 <Switch
                   checked={r.isActive}
@@ -94,8 +94,8 @@ export function ServicesTable({
                 <StatusBadge tone={r.isActive ? "green" : "gray"}>{r.isActive ? "فعال" : "غیرفعال"}</StatusBadge>
               </div>
             </Td>
-            <Td className="text-xs whitespace-nowrap text-sage-900/55">{formatJalali(r.updatedAt)}</Td>
-            <Td>
+            <Td tour={i === 0 ? "services-row-updated" : undefined} className="text-xs whitespace-nowrap text-sage-900/55">{formatJalali(r.updatedAt)}</Td>
+            <Td tour={i === 0 ? "services-row-actions" : undefined}>
               <RowActions
                 editHref={`/admins/services/${r.id}`}
                 onDelete={async () => (await del.run(r.id)).ok}

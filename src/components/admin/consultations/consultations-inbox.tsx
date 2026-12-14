@@ -54,7 +54,7 @@ export function ConsultationsInbox({
 
   return (
     <>
-      <DataTable className="min-w-[820px]">
+      <DataTable tour="consultations-table" className="min-w-[820px]">
         <thead>
           <tr>
             <Th>نام</Th>
@@ -68,31 +68,31 @@ export function ConsultationsInbox({
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => {
+          {rows.map((r, i) => {
             const meta = consultationStatusMeta[r.status];
             return (
               <Tr key={r.id} className={cn(r.status === "pending" && "bg-amber-50/30")}>
-                <Td>
-                  <button type="button" onClick={() => setOpenId(r.id)} className="text-start font-semibold text-sage-950 hover:text-sage-700">
+                <Td tour={i === 0 ? "consultation-row-name" : undefined}>
+                  <button type="button" data-tour={i === 0 ? "consultation-open" : undefined} onClick={() => setOpenId(r.id)} className="text-start font-semibold text-sage-950 hover:text-sage-700">
                     {r.name}
                   </button>
                   {r.adminNote && <p className="mt-0.5 line-clamp-1 max-w-56 text-xs text-sage-900/50">یادداشت: {r.adminNote}</p>}
                 </Td>
-                <Td>
+                <Td tour={i === 0 ? "consultation-row-phone" : undefined}>
                   <a href={`tel:${r.phone}`} dir="ltr" className="inline-flex items-center gap-1.5 text-sm text-sage-800 tabular-nums hover:text-sage-950">
                     <Phone className="size-3.5 text-sage-500" />
                     {toFa(r.phone)}
                   </a>
                 </Td>
-                <Td className="text-sage-900/70">{r.service ?? <span className="text-sage-900/35">—</span>}</Td>
-                <Td className="whitespace-nowrap">
+                <Td tour={i === 0 ? "consultation-row-service" : undefined} className="text-sage-900/70">{r.service ?? <span className="text-sage-900/35">—</span>}</Td>
+                <Td tour={i === 0 ? "consultation-row-time" : undefined} className="whitespace-nowrap">
                   <span className="block text-sm text-sage-900">{r.relative}</span>
                   <span className="text-xs text-sage-900/45">{formatJalaliDateTime(r.createdAt)}</span>
                 </Td>
-                <Td>
+                <Td tour={i === 0 ? "consultation-row-status" : undefined}>
                   <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
                 </Td>
-                <Td>
+                <Td tour={i === 0 ? "consultation-row-actions" : undefined}>
                   <RowActions onDelete={async () => (await del.run(r.id)).ok} deleteDescription={`درخواست «${r.name}» برای همیشه حذف می‌شود.`}>
                     {r.status === "pending" && (
                       <Tooltip>
@@ -166,7 +166,7 @@ function Detail({
       </SheetHeader>
 
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
-        <div className="flex items-center gap-2 rounded-xl bg-sage-50 p-3 ring-1 ring-sage-900/[0.05]">
+        <div data-tour="consultation-sheet-phone" className="flex items-center gap-2 rounded-xl bg-sage-50 p-3 ring-1 ring-sage-900/[0.05]">
           <a href={`tel:${row.phone}`} className="flex flex-1 items-center gap-2.5 text-sage-950">
             <span className="grid size-9 place-items-center rounded-lg bg-sage-800 text-white">
               <Phone className="size-4" />
@@ -212,7 +212,7 @@ function Detail({
           )}
         </dl>
 
-        <Field label="وضعیت پیگیری">
+        <Field tour="consultation-sheet-status" label="وضعیت پیگیری">
           <div className="grid grid-cols-3 gap-1 rounded-xl bg-sage-900/[0.04] p-1" role="radiogroup" aria-label="وضعیت">
             {STATUSES.map((s) => (
               <button
@@ -232,12 +232,12 @@ function Detail({
           </div>
         </Field>
 
-        <Field label="یادداشت داخلی" htmlFor="c-note" error={save.fieldErrors.adminNote} hint="فقط برای مدیران قابل مشاهده است.">
+        <Field tour="consultation-sheet-note" label="یادداشت داخلی" htmlFor="c-note" error={save.fieldErrors.adminNote} hint="فقط برای مدیران قابل مشاهده است.">
           <Textarea id="c-note" value={note} maxLength={5000} onChange={(e) => setNote(e.target.value)} className={cn(textareaCls, "min-h-36")} placeholder="نتیجه‌ی تماس، زمان پیشنهادی جلسه و ..." />
         </Field>
       </div>
 
-      <div className="flex items-center gap-2 border-t border-sage-900/[0.06] bg-sage-50/50 px-6 py-4">
+      <div data-tour="consultation-sheet-footer" className="flex items-center gap-2 border-t border-sage-900/[0.06] bg-sage-50/50 px-6 py-4">
         <Button type="submit" disabled={save.pending} className="h-10 min-w-28 rounded-xl bg-sage-800 hover:bg-sage-900">
           {save.pending && <Loader2 className="size-4 animate-spin" />}
           ذخیره

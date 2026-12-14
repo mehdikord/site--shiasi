@@ -5,6 +5,7 @@ import { pageOf, str, type SP } from "@/components/admin/data/query";
 import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { TaxonomyManager } from "@/components/admin/taxonomy/taxonomy-manager";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { db } from "@/lib/server/db";
 import { deleteArticleCategoryAction, saveArticleCategoryAction } from "./actions";
@@ -17,11 +18,13 @@ export default function ArticleCategoriesPage({ searchParams }: PageProps<"/admi
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="article-categories-header"
         title="دسته‌بندی مقالات"
         description="موضوعات اصلی بلاگ؛ هر مقاله در یک دسته‌بندی قرار می‌گیرد."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { href: "/admins/articles", label: "مقالات" }, { label: "دسته‌بندی‌ها" }]}
+        actions={<TourButton tour="article-categories" />}
       />
-      <Panel>
+      <Panel tour="article-categories-panel">
         <Suspense fallback={<TableSkeleton />}>
           <Content searchParams={searchParams} />
         </Suspense>

@@ -56,7 +56,7 @@ export function FormDialog({
             </div>
           </DialogHeader>
           <div className="flex flex-col gap-5 overflow-y-auto px-6 py-5">{children}</div>
-          <div className="flex items-center gap-2 border-t border-sage-900/[0.06] bg-sage-50/50 px-6 py-4">
+          <div data-tour="modal-footer" className="flex items-center gap-2 border-t border-sage-900/[0.06] bg-sage-50/50 px-6 py-4">
             <Button type="submit" disabled={pending} className="h-10 min-w-28 rounded-xl bg-sage-800 hover:bg-sage-900">
               {pending && <Loader2 className="size-4 animate-spin" />}
               {submitLabel}

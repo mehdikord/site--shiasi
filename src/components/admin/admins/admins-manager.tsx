@@ -69,13 +69,13 @@ export function AdminsManager({
   return (
     <>
       <div className="flex items-center justify-between gap-3 border-b border-sage-900/[0.06] px-5 py-4">
-        <p className="text-sm text-sage-900/60">{toFa(rows.length)} مدیر</p>
-        <Button onClick={() => open()} className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
+        <p data-tour="admins-count" className="text-sm text-sage-900/60">{toFa(rows.length)} مدیر</p>
+        <Button data-tour="admin-create" onClick={() => open()} className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
           <Plus className="size-4" /> افزودن مدیر
         </Button>
       </div>
 
-      <DataTable className="min-w-[860px]">
+      <DataTable tour="admins-table" className="min-w-[860px]">
         <thead>
           <tr>
             <Th>مدیر</Th>
@@ -89,7 +89,7 @@ export function AdminsManager({
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => {
+          {rows.map((r, i) => {
             const locked = !!r.lockedUntil;
             return (
               <Tr key={r.id}>
@@ -99,7 +99,7 @@ export function AdminsManager({
                       {r.name.trim().charAt(0)}
                     </span>
                     <div>
-                      <button type="button" onClick={() => open(r)} className="flex items-center gap-2 text-start font-semibold text-sage-950 hover:text-sage-700">
+                      <button type="button" data-tour={i === 0 ? "admin-row-name" : undefined} onClick={() => open(r)} className="flex items-center gap-2 text-start font-semibold text-sage-950 hover:text-sage-700">
                         {r.name}
                         {r.isSelf && <span className="rounded-full bg-sage-100 px-2 py-0.5 text-[10.5px] font-semibold text-sage-700">شما</span>}
                       </button>
@@ -109,7 +109,7 @@ export function AdminsManager({
                     </div>
                   </div>
                 </Td>
-                <Td>
+                <Td tour={i === 0 ? "admin-row-status" : undefined}>
                   {locked ? (
                     <StatusBadge tone="red">قفل تا {formatJalaliDateTime(r.lockedUntil).split("،").pop()?.trim()}</StatusBadge>
                   ) : r.isActive ? (
@@ -118,7 +118,7 @@ export function AdminsManager({
                     <StatusBadge tone="gray">غیرفعال</StatusBadge>
                   )}
                 </Td>
-                <Td>
+                <Td tour={i === 0 ? "admin-row-last-login" : undefined}>
                   {r.lastLoginAt ? (
                     <>
                       <span className="block text-sm text-sage-900">{formatJalaliDateTime(r.lastLoginAt)}</span>
@@ -132,9 +132,9 @@ export function AdminsManager({
                     <span className="text-sm text-sage-900/40">هنوز وارد نشده</span>
                   )}
                 </Td>
-                <Td className="text-center tabular-nums">{toFa(r.sessions)}</Td>
-                <Td className="text-xs whitespace-nowrap text-sage-900/55">{formatJalaliDateTime(r.createdAt)}</Td>
-                <Td>
+                <Td tour={i === 0 ? "admin-row-sessions" : undefined} className="text-center tabular-nums">{toFa(r.sessions)}</Td>
+                <Td tour={i === 0 ? "admin-row-created" : undefined} className="text-xs whitespace-nowrap text-sage-900/55">{formatJalaliDateTime(r.createdAt)}</Td>
+                <Td tour={i === 0 ? "admin-row-actions" : undefined}>
                   <RowActions
                     onEdit={() => open(r)}
                     onDelete={r.isSelf ? undefined : async () => (await del.run(r.id)).ok}
@@ -182,10 +182,10 @@ export function AdminsManager({
       >
         {form && (
           <>
-            <Field label="نام" htmlFor="ad-name" required error={fe.name}>
+            <Field tour="admin-field-name" label="نام" htmlFor="ad-name" required error={fe.name}>
               <Input id="ad-name" autoFocus value={form.name} maxLength={100} onChange={(e) => set("name", e.target.value)} className={inputCls} aria-invalid={!!fe.name || undefined} />
             </Field>
-            <Field label="شماره موبایل" htmlFor="ad-phone" required error={fe.phone}>
+            <Field tour="admin-field-phone" label="شماره موبایل" htmlFor="ad-phone" required error={fe.phone}>
               <Input
                 id="ad-phone"
                 dir="ltr"
@@ -200,6 +200,7 @@ export function AdminsManager({
               />
             </Field>
             <Field
+              tour="admin-field-password"
               label={form.id ? "رمز عبور جدید" : "رمز عبور"}
               htmlFor="ad-pass"
               required={!form.id}
@@ -241,9 +242,9 @@ export function AdminsManager({
               </div>
             </Field>
             {form.isSelf ? (
-              <p className="rounded-xl bg-sage-50 px-4 py-3 text-xs leading-6 text-sage-900/60">این حساب کاربری شماست و نمی‌توانید آن را غیرفعال یا حذف کنید.</p>
+              <p data-tour="admin-field-active" className="rounded-xl bg-sage-50 px-4 py-3 text-xs leading-6 text-sage-900/60">این حساب کاربری شماست و نمی‌توانید آن را غیرفعال یا حذف کنید.</p>
             ) : (
-              <SwitchField checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} label="حساب فعال" description="مدیر غیرفعال نمی‌تواند وارد پنل شود و نشست‌های فعلی‌اش بسته می‌شود." />
+              <SwitchField tour="admin-field-active" checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} label="حساب فعال" description="مدیر غیرفعال نمی‌تواند وارد پنل شود و نشست‌های فعلی‌اش بسته می‌شود." />
             )}
             {fe.isActive && <p className="text-xs text-destructive">{fe.isActive}</p>}
           </>

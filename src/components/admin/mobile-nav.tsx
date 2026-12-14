@@ -12,7 +12,7 @@ export function MobileNav({ badges }: { badges?: Partial<Record<NavBadgeKey, num
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon-lg" className="rounded-xl lg:hidden" aria-label="باز کردن منو">
+        <Button variant="ghost" size="icon-lg" data-tour="mobile-menu-button" className="rounded-xl lg:hidden" aria-label="باز کردن منو">
           <Menu className="size-5" />
         </Button>
       </SheetTrigger>

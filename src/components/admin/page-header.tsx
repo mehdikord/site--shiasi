@@ -9,14 +9,16 @@ export function PageHeader({
   description,
   crumbs,
   actions,
+  tour,
 }: {
   title: ReactNode;
   description?: ReactNode;
   crumbs?: Crumb[];
   actions?: ReactNode;
+  tour?: string;
 }) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div data-tour={tour} className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="flex min-w-0 flex-col gap-2">
         {crumbs && crumbs.length > 0 && (
           <nav aria-label="مسیر" className="flex flex-wrap items-center gap-1 text-xs text-sage-900/50">
@@ -42,8 +44,12 @@ export function PageHeader({
   );
 }
 
-export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl bg-white shadow-[0_1px_2px_rgba(30,60,55,0.04)] ring-1 ring-sage-900/[0.07] ${className}`}>{children}</div>;
+export function Panel({ children, className = "", tour }: { children: ReactNode; className?: string; tour?: string }) {
+  return (
+    <div data-tour={tour} className={`rounded-2xl bg-white shadow-[0_1px_2px_rgba(30,60,55,0.04)] ring-1 ring-sage-900/[0.07] ${className}`}>
+      {children}
+    </div>
+  );
 }
 
 export function PanelHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {

@@ -5,6 +5,7 @@ import { pageOf, str, type SP } from "@/components/admin/data/query";
 import { TableSkeleton } from "@/components/admin/data/table-skeleton";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { TaxonomyManager } from "@/components/admin/taxonomy/taxonomy-manager";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { db } from "@/lib/server/db";
 import { deleteCourseCategoryAction, saveCourseCategoryAction } from "./actions";
@@ -17,11 +18,13 @@ export default function CourseCategoriesPage({ searchParams }: PageProps<"/admin
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        tour="course-categories-header"
         title="دسته‌بندی دوره‌ها"
         description="دسته‌بندی‌ها برای فیلتر دوره‌ها در صفحه‌ی آموزش استفاده می‌شوند."
         crumbs={[{ href: "/admins", label: "داشبورد" }, { href: "/admins/courses", label: "دوره‌ها" }, { label: "دسته‌بندی‌ها" }]}
+        actions={<TourButton tour="course-categories" />}
       />
-      <Panel>
+      <Panel tour="course-categories-panel">
         <Suspense fallback={<TableSkeleton />}>
           <Content searchParams={searchParams} />
         </Suspense>

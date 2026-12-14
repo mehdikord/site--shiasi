@@ -108,8 +108,8 @@ export function TaxonomyManager({
   return (
     <>
       <div className="flex flex-col gap-3 border-b border-sage-900/[0.06] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <SearchInput placeholder={`جست‌وجوی ${labels.singular}...`} />
-        <Button onClick={openCreate} className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
+        <SearchInput placeholder={`جست‌وجوی ${labels.singular}...`} tour="taxonomy-search" />
+        <Button data-tour="taxonomy-create" onClick={openCreate} className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
           <Plus className="size-4" />
           افزودن {labels.singular}
         </Button>
@@ -124,7 +124,7 @@ export function TaxonomyManager({
             title={labels.emptyTitle}
             description={labels.emptyDescription}
             action={
-              <Button onClick={openCreate} className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
+              <Button data-tour="taxonomy-create" onClick={openCreate} className="h-10 rounded-xl bg-sage-800 hover:bg-sage-900">
                 <Plus className="size-4" />
                 افزودن {labels.singular}
               </Button>
@@ -132,7 +132,7 @@ export function TaxonomyManager({
           />
         )
       ) : (
-        <DataTable>
+        <DataTable tour="taxonomy-table">
           <thead>
             <tr>
               <Th>نام</Th>
@@ -147,15 +147,15 @@ export function TaxonomyManager({
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {rows.map((r, i) => (
               <Tr key={r.id}>
-                <Td>
+                <Td tour={i === 0 ? "taxonomy-row-name" : undefined}>
                   <button type="button" onClick={() => openEdit(r)} className="text-start font-semibold text-sage-950 hover:text-sage-700">
                     {r.name}
                   </button>
                   {features.description && r.description && <p className="mt-0.5 line-clamp-1 max-w-sm text-xs text-sage-900/50">{r.description}</p>}
                 </Td>
-                <Td>
+                <Td tour={i === 0 ? "taxonomy-row-slug" : undefined}>
                   {publicPrefix ? (
                     <a
                       href={`${publicPrefix}${encodeURIComponent(r.slug)}`}
@@ -173,15 +173,15 @@ export function TaxonomyManager({
                     </span>
                   )}
                 </Td>
-                <Td className="text-center tabular-nums">{toFa(r.count)}</Td>
-                {features.sortOrder && <Td className="text-center text-sage-900/60 tabular-nums">{toFa(r.sortOrder)}</Td>}
+                <Td tour={i === 0 ? "taxonomy-row-count" : undefined} className="text-center tabular-nums">{toFa(r.count)}</Td>
+                {features.sortOrder && <Td tour={i === 0 ? "taxonomy-row-sort" : undefined} className="text-center text-sage-900/60 tabular-nums">{toFa(r.sortOrder)}</Td>}
                 {features.active && (
-                  <Td>
+                  <Td tour={i === 0 ? "taxonomy-row-status" : undefined}>
                     <StatusBadge tone={r.isActive ? "green" : "gray"}>{r.isActive ? "فعال" : "غیرفعال"}</StatusBadge>
                   </Td>
                 )}
-                <Td className="text-xs whitespace-nowrap text-sage-900/55">{formatJalali(r.updatedAt)}</Td>
-                <Td>
+                <Td tour={i === 0 ? "taxonomy-row-updated" : undefined} className="text-xs whitespace-nowrap text-sage-900/55">{formatJalali(r.updatedAt)}</Td>
+                <Td tour={i === 0 ? "taxonomy-row-actions" : undefined}>
                   <RowActions
                     onEdit={() => openEdit(r)}
                     onDelete={async () => (await del.run(r.id)).ok}
@@ -215,10 +215,10 @@ export function TaxonomyManager({
         size={features.seo ? "lg" : "md"}
       >
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="نام" htmlFor="tx-name" required error={fe.name}>
+          <Field label="نام" htmlFor="tx-name" required error={fe.name} tour="taxonomy-field-name">
             <Input id="tx-name" value={form.name} onChange={(e) => set("name", e.target.value)} maxLength={150} autoFocus className={inputCls} aria-invalid={!!fe.name || undefined} />
           </Field>
-          <Field label="نامک (Slug)" htmlFor="tx-slug" error={fe.slug} hint={slugTouched ? undefined : "به‌صورت خودکار از نام ساخته می‌شود."}>
+          <Field label="نامک (Slug)" htmlFor="tx-slug" error={fe.slug} hint={slugTouched ? undefined : "به‌صورت خودکار از نام ساخته می‌شود."} tour="taxonomy-field-slug">
             <SlugInput
               id="tx-slug"
               value={form.slug}
@@ -232,7 +232,7 @@ export function TaxonomyManager({
         </div>
 
         {features.description && (
-          <Field label="توضیحات" htmlFor="tx-desc" error={fe.description}>
+          <Field label="توضیحات" htmlFor="tx-desc" error={fe.description} tour="taxonomy-field-desc">
             <Textarea id="tx-desc" value={form.description} onChange={(e) => set("description", e.target.value)} maxLength={2000} className={textareaCls} />
           </Field>
         )}
@@ -240,7 +240,7 @@ export function TaxonomyManager({
         {(features.sortOrder || features.active) && (
           <div className="grid items-start gap-5 sm:grid-cols-2">
             {features.sortOrder && (
-              <Field label="ترتیب نمایش" htmlFor="tx-sort" error={fe.sortOrder} hint="عدد کوچک‌تر، زودتر نمایش داده می‌شود.">
+              <Field label="ترتیب نمایش" htmlFor="tx-sort" error={fe.sortOrder} hint="عدد کوچک‌تر، زودتر نمایش داده می‌شود." tour="taxonomy-field-sort">
                 <Input
                   id="tx-sort"
                   type="number"
@@ -255,14 +255,14 @@ export function TaxonomyManager({
             )}
             {features.active && (
               <div className="sm:pt-7">
-                <SwitchField checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} label="فعال" description="در سایت نمایش داده شود" />
+                <SwitchField checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} label="فعال" description="در سایت نمایش داده شود" tour="taxonomy-field-active" />
               </div>
             )}
           </div>
         )}
 
         {features.seo && (
-          <fieldset className="flex flex-col gap-4 rounded-xl border border-sage-900/[0.08] bg-sage-50/40 p-4">
+          <fieldset data-tour="taxonomy-seo" className="flex flex-col gap-4 rounded-xl border border-sage-900/[0.08] bg-sage-50/40 p-4">
             <legend className="px-1 text-xs font-bold text-sage-900/70">سئو (اختیاری)</legend>
             <Field label="عنوان سئو" htmlFor="tx-seo-title" error={fe.seoTitle} aside={<Counter value={form.seoTitle} max={70} />}>
               <Input id="tx-seo-title" value={form.seoTitle} onChange={(e) => set("seoTitle", e.target.value)} maxLength={255} className={inputCls} placeholder={form.name} />

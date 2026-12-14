@@ -6,7 +6,7 @@ import { Loader2, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Search box synced to the `q` URL param (debounced, resets pagination). */
-export function SearchInput({ placeholder = "جست‌وجو...", className, param = "q" }: { placeholder?: string; className?: string; param?: string }) {
+export function SearchInput({ placeholder = "جست‌وجو...", className, param = "q", tour }: { placeholder?: string; className?: string; param?: string; tour?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -25,7 +25,7 @@ export function SearchInput({ placeholder = "جست‌وجو...", className, par
   };
 
   return (
-    <div className={cn("relative w-full sm:w-72", className)}>
+    <div data-tour={tour} className={cn("relative w-full sm:w-72", className)}>
       {pending ? (
         <Loader2 className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-sage-500" />
       ) : (

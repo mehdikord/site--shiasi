@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpLeft, CalendarClock, GraduationCap, HardDrive, Images, Newspaper, PhoneIncoming, Plus } from "lucide-react";
 import { PageHeader, Panel, PanelHeader } from "@/components/admin/page-header";
+import { TourButton } from "@/components/admin/tour/tour-button";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { EmptyState } from "@/components/admin/empty-state";
 import { Button } from "@/components/ui/button";
@@ -44,10 +45,12 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
+        tour="dashboard-header"
         title={`سلام، ${admin.name} 👋`}
         description={`امروز ${formatWeekday(new Date())}، ${formatJalali(new Date())} — خلاصه‌ی وضعیت سایت را اینجا می‌بینید.`}
         actions={
           <>
+            <TourButton tour="dashboard" />
             <Button asChild variant="outline" className="h-10 rounded-xl">
               <Link href="/admins/articles/new">
                 <Plus className="size-4" />
@@ -64,7 +67,7 @@ export default async function DashboardPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div data-tour="dashboard-cards" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((c) => (
           <Link key={c.label} href={c.href} className="group">
             <Panel className="flex h-full items-start justify-between gap-3 p-5 transition group-hover:-translate-y-0.5 group-hover:shadow-[0_18px_40px_-28px_rgba(30,70,64,0.5)]">
@@ -82,7 +85,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
-        <Panel>
+        <Panel tour="dashboard-recent-consults">
           <PanelHeader
             title="آخرین درخواست‌های مشاوره"
             actions={
@@ -118,7 +121,7 @@ export default async function DashboardPage() {
         </Panel>
 
         <div className="flex flex-col gap-6">
-          <Panel>
+          <Panel tour="dashboard-upcoming-bookings">
             <PanelHeader
               title="نوبت‌های پیش‌رو"
               actions={
@@ -155,7 +158,7 @@ export default async function DashboardPage() {
           </Panel>
 
           <Link href="/admins/media">
-            <Panel className="flex items-center gap-4 p-5 transition hover:shadow-[0_18px_40px_-28px_rgba(30,70,64,0.5)]">
+            <Panel tour="dashboard-media-card" className="flex items-center gap-4 p-5 transition hover:shadow-[0_18px_40px_-28px_rgba(30,70,64,0.5)]">
               <span className="grid size-11 place-items-center rounded-xl bg-sage-900 text-sage-100">
                 <Images className="size-5" />
               </span>

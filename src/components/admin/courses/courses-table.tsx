@@ -47,7 +47,7 @@ export function CoursesTable({
   const del = useAction(deleteAction);
 
   return (
-    <DataTable className="min-w-[900px]">
+    <DataTable tour="courses-table" className="min-w-[900px]">
       <thead>
         <tr>
           <Th>دوره</Th>
@@ -62,9 +62,9 @@ export function CoursesTable({
         </tr>
       </thead>
       <tbody>
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <Tr key={r.id}>
-            <Td>
+            <Td tour={i === 0 ? "courses-row-title" : undefined}>
               <div className="flex items-center gap-3">
                 <Link href={`/admins/courses/${r.id}`} className="relative block h-12 w-[76px] shrink-0 overflow-hidden rounded-lg bg-sage-100 ring-1 ring-sage-900/[0.06]">
                   {r.coverUrl ? (
@@ -85,7 +85,7 @@ export function CoursesTable({
                 </div>
               </div>
             </Td>
-            <Td className="whitespace-nowrap">
+            <Td tour={i === 0 ? "courses-row-price" : undefined} className="whitespace-nowrap">
               {r.price === 0 ? (
                 <StatusBadge tone="blue" dot={false}>
                   رایگان
@@ -99,7 +99,7 @@ export function CoursesTable({
                 <span className="font-semibold text-sage-950 tabular-nums">{formatNumber(r.price)}</span>
               )}
             </Td>
-            <Td className="whitespace-nowrap">
+            <Td tour={i === 0 ? "courses-row-content" : undefined} className="whitespace-nowrap">
               <Link href={`/admins/courses/${r.id}?tab=curriculum`} className="group inline-flex flex-col text-xs text-sage-900/60 hover:text-sage-900">
                 <span className="flex items-center gap-1 font-semibold text-sage-900">
                   <ListVideo className="size-3.5 text-sage-500" />
@@ -111,7 +111,7 @@ export function CoursesTable({
                 </span>
               </Link>
             </Td>
-            <Td className="text-center">
+            <Td tour={i === 0 ? "courses-row-featured" : undefined} className="text-center">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -128,7 +128,7 @@ export function CoursesTable({
                 <TooltipContent>{r.isFeatured ? "خروج از ویژه‌ها" : "افزودن به ویژه‌ها"}</TooltipContent>
               </Tooltip>
             </Td>
-            <Td>
+            <Td tour={i === 0 ? "courses-row-status" : undefined}>
               <div className="flex items-center gap-2.5">
                 <Switch
                   checked={r.isActive}
@@ -148,8 +148,8 @@ export function CoursesTable({
                 )}
               </div>
             </Td>
-            <Td className="text-xs whitespace-nowrap text-sage-900/55">{formatJalali(r.updatedAt)}</Td>
-            <Td>
+            <Td tour={i === 0 ? "courses-row-updated" : undefined} className="text-xs whitespace-nowrap text-sage-900/55">{formatJalali(r.updatedAt)}</Td>
+            <Td tour={i === 0 ? "courses-row-actions" : undefined}>
               <RowActions
                 editHref={`/admins/courses/${r.id}`}
                 onDelete={async () => (await del.run(r.id)).ok}
